@@ -29,7 +29,7 @@ Greenpulse helps household indoor plant owners make consistent, data-driven wate
 | Raw ADC vs percentage scale mismatch at inference | Bidirectional Dry/Wet sensor calibration layer configurable in **Settings** |
 | Hardcoded `if moisture < 35` override masking ML (`Confidence: NaN%`) | **True Hybrid Decision Engine** returning ML probability, sensitivity check, guardrail status, VPD, and feature contributions |
 | Single Colab model without addressing dataset feature bias | Reproducible 5-model benchmark with honest analysis of `Soil Moisture` dominance vs `Temperature`/`Air Humidity` |
-| Client-side `localStorage` only; broken Edit Plant & static Settings | **FastAPI + SQLAlchemy** (SQLite dev / PostgreSQL prod), JWT auth, 1-click Demo Account, and all features wired end-to-end |
+| Client-side `localStorage` only; broken Edit Plant & static Settings | **FastAPI + SQLAlchemy + PostgreSQL 18** (local dev + cloud prod, 100% parity), JWT auth, 1-click Demo Account, and all features wired end-to-end |
 | Disconnected Arduino Uno simulation | **ESP32 Wokwi** simulation (`iot/wokwi/`) pushing authenticated telemetry to `/api/v1/iot/ingest` |
 
 ---
@@ -39,7 +39,7 @@ Greenpulse helps household indoor plant owners make consistent, data-driven wate
 | Layer | Technologies |
 | :--- | :--- |
 | **Machine Learning** | Python, scikit-learn, pandas, NumPy, joblib, Matplotlib, Jupyter/Colab-compatible notebook |
-| **Backend API** | FastAPI, Pydantic v2, SQLAlchemy (SQLite dev → PostgreSQL prod), JWT Auth, Pytest |
+| **Backend API** | FastAPI, Pydantic v2, SQLAlchemy + `psycopg` v3 (PostgreSQL 18 local dev & cloud prod), JWT Auth, Pytest |
 | **Frontend** | React, Vite, TypeScript, Tailwind CSS, React Router, Recharts |
 | **IoT Simulation** | Wokwi ESP32 (`sketch.ino` + `diagram.json`), `X-Device-Key` authentication |
 | **DevOps & Docs** | GitHub Actions CI, Conventional Commits, Mermaid diagrams |

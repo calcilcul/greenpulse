@@ -22,7 +22,7 @@ flowchart LR
     end
 
     subgraph Data["Persistence"]
-        DB[("SQLite (Local Dev)\nPostgreSQL (Prod)")]
+        DB[("PostgreSQL 18 (Local Dev + pgAdmin)\nNeon / Supabase PostgreSQL (Prod)")]
     end
 
     subgraph ML["Offline ML Pipeline (ml/)"]
@@ -212,8 +212,8 @@ flowchart TB
     FE -->|"VITE_API_BASE_URL"| BE
 ```
 
-- **Local Development**: `SQLite` (`sqlite:///./greenpulse.db`), Vite dev server with proxy or explicit `VITE_API_BASE_URL`, FastAPI via `uvicorn`.
-- **Production Switch**: Changing only `DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGINS`, and `VITE_API_BASE_URL` transitions seamlessly from local SQLite to managed PostgreSQL.
+- **Local Development**: Local **PostgreSQL 18** (`postgresql+psycopg://...`, inspected visually via **pgAdmin**), Vite dev server with proxy or explicit `VITE_API_BASE_URL`, FastAPI via `uvicorn`.
+- **Production Switch**: Changing only `DATABASE_URL` (pointing to managed Neon/Supabase PostgreSQL), `JWT_SECRET_KEY`, `CORS_ORIGINS`, and `VITE_API_BASE_URL` transitions seamlessly with **100% dev/prod database parity**.
 
 ---
 
@@ -227,9 +227,9 @@ flowchart TB
 - **Decision**: Use React 18/19 + Vite + TypeScript + Tailwind CSS.
 - **Rationale**: Greenpulse is an authenticated dashboard application talking to a dedicated Python FastAPI backend. A pure SPA gives cleaner separation of concerns, zero SSR complexity for a learning-focused project, fast HMR, and effortless static hosting on Vercel.
 
-### ADR-003: FastAPI + SQLAlchemy (SQLite Dev → PostgreSQL Prod)
-- **Decision**: Build a custom FastAPI backend with SQLAlchemy ORM instead of delegating auth/data directly to a BaaS.
-- **Rationale**: Best learning value for backend fundamentals (relational modeling, JWT auth, hashing, service layering, testing), zero external account friction during local development, and trivial cloud migration via `DATABASE_URL`.
+### ADR-003: FastAPI + SQLAlchemy + PostgreSQL from Day 1 (Dev/Prod Parity)
+- **Decision**: Build a custom FastAPI backend with SQLAlchemy ORM connected to **local PostgreSQL 18** (managed via **pgAdmin**) using the `psycopg` v3 driver from Day 1, instead of starting on SQLite or delegating auth/data directly to a BaaS.
+- **Rationale**: Ensures **100% dev/prod parity** with managed PostgreSQL (Neon/Supabase) in production, unlocks native PostgreSQL types (`JSONB`, strict constraints), avoids late-stage SQLite→PostgreSQL migration bugs, enables visual schema inspection in pgAdmin for learning, and pairs cleanly with a PostgreSQL service container in GitHub Actions CI.
 
 ### ADR-004: Local Reproducible ML Pipeline Over Colab-Only Training
 - **Decision**: Run primary dataset validation, benchmarking, and artifact generation locally via Python scripts under `ml/src/`, while providing a companion `.ipynb` notebook in `ml/notebooks/` compatible with Google Colab.

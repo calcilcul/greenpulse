@@ -41,7 +41,7 @@
 
 ### Phase 2 — Backend Foundation, Database & JWT Auth (`backend/`)
 - [ ] Configure Python virtual environment & `requirements.txt`
-- [ ] Set up FastAPI app structure, Pydantic `BaseSettings` config, and SQLAlchemy (`SQLite` dev / `PostgreSQL` prod)
+- [ ] Set up FastAPI app structure, Pydantic `BaseSettings` config, and SQLAlchemy + `psycopg` v3 connected to local **PostgreSQL 18** database (`greenpulse`, managed via pgAdmin)
 - [ ] Implement 5 ORM models (`users`, `user_settings`, `plants`, `sensor_readings`, `notifications`)
 - [ ] Implement password hashing, JWT tokens, and Auth routes (`/register`, `/login`, `/demo`, `/me`)
 - [ ] Add startup Demo Account seeder with realistic plants, readings, and notifications
@@ -94,3 +94,7 @@
 - Identified 5 critical upgrade opportunities: swapped feature order bug in `main.py`, raw vs percentage scale mismatch, hardcoded `if soil_moisture < 35` override masking ML, `localStorage` persistence limitations, and inactive UI controls (Edit Plant, Settings, plant name in History).
 - Documented honest insight about the Mendeley dataset: Logistic Regression reached ~99.83% accuracy mainly from `Soil Moisture` (`coef = -9.8747`), while `Temperature` (`0.0012`) and `Air Humidity` (`-0.0155`) were nearly ignored. Planned 5-model benchmark + VPD agronomic layer to add real value.
 - Scaffolded monorepo layout and initialized all 6 English specification documents in `docs/`.
+
+### 2026-12-26 — Database Decision Update (PostgreSQL 18 Local Dev)
+- Switched local development database from SQLite to **PostgreSQL 18** (`postgresql-x64-18`, already running on Windows with pgAdmin) using SQLAlchemy + `psycopg` v3 driver for **100% dev/prod parity** with managed PostgreSQL (Neon/Supabase) in production.
+- Synced `docs/architecture.md` (diagram, deployment section, ADR-003), `docs/prd.md`, `docs/progress.md`, and `README.md`.
