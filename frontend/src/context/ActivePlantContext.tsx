@@ -129,7 +129,7 @@ export function ActivePlantProvider({ children }: { children: ReactNode }) {
         toastTimerRef.current = window.setTimeout(() => {
           setSwitchNotice(null);
           toastTimerRef.current = null;
-        }, 3200);
+        }, 3600);
       }
     },
     [plants]

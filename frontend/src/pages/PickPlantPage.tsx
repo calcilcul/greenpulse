@@ -37,6 +37,7 @@ export function PickPlantPage() {
     activePlant,
     isLoadingPlants,
     plantsError,
+    switchNonce,
     refreshPlants,
     pickPlant,
   } = useActivePlant();
@@ -301,12 +302,17 @@ export function PickPlantPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {filteredPlants.map((plant) => {
             const isSelected = plant.id === activePlant?.id;
+            const justPicked = isSelected && switchNonce > 0;
             const latest = plant.latest_reading;
 
             return (
               <div
-                key={plant.id}
-                className="flex flex-col rounded-[2rem] gp-gradient-card p-5 text-white shadow-[0_20px_42px_-16px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-1"
+                key={justPicked ? `${plant.id}-${switchNonce}` : plant.id}
+                className={`relative flex flex-col rounded-[2rem] gp-gradient-card p-5 text-white shadow-[0_20px_42px_-16px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-1 ${
+                  justPicked
+                    ? "gp-plant-pop gp-shimmer-once gp-glow-flash ring-2 ring-[#4ADE80]/80"
+                    : ""
+                }`}
               >
                 {/* Crisp white rounded photo container (Figma Image 3 signature) */}
                 <div className="relative overflow-hidden rounded-[1.5rem] bg-white p-3 shadow-[inset_0_2px_6px_rgba(12,59,34,0.06)]">

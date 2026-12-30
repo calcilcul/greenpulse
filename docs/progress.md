@@ -15,7 +15,7 @@
 | **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Completed | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
 | **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Completed | `feat(web): scaffold react app shell and figma-aligned auth ui` |
 | **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Completed | `feat(web): implement all core pages, charts, simulator, and live settings` |
-| **Phase 6** | Automated Testing & GitHub Actions CI | Not Started | `test: add backend pytest suite and github actions ci` |
+| **Phase 6** | Automated Testing & GitHub Actions CI | Completed | `test: add backend pytest suite and github actions ci` |
 | **Phase 7** | Live Deployment & Portfolio README Polish | Not Started | `docs: finalize portfolio readme, screenshots, and deployment config` |
 
 ---
@@ -80,9 +80,9 @@
 - **What you learn**: Data visualization, reusable state/form patterns, empty/loading/error UX, and end-to-end integration.
 
 ### Phase 6 — Automated Testing & GitHub Actions CI
-- [ ] Backend `pytest` suite (feature order contract, calibration math, VPD, guardrail, auth, CRUD, IoT ingest)
-- [ ] Frontend `tsc --noEmit` & `npm run build` verification + visual browser review
-- [ ] Add `.github/workflows/ci.yml` for automated push/PR checks
+- [x] Backend `pytest` suite (feature order contract, calibration math, VPD, guardrail, auth, CRUD, IoT ingest)
+- [x] Frontend `tsc --noEmit` & `npm run build` verification + visual browser review
+- [x] Add `.github/workflows/ci.yml` for automated push/PR checks
 - **What you learn**: Writing high-signal automated tests and setting up CI pipelines.
 
 ### Phase 7 — Live Deployment & Portfolio README Polish
@@ -141,3 +141,10 @@
 - Built shared `Modal`, `SensorAreaChart` (Recharts gradient area + guardrail line), and `MoistureDonutGauge`.
 - Wired all 11 authenticated routes to live FastAPI + PostgreSQL 18 endpoints: `PickPlantPage`, `PlantFormPage`, `MonitoringPage`, `SensorDetailPage`, `ControlPage`, `HistoryPage`, `SettingsPage`, `NotificationsPage`, `ProfilePage`, and `HelpPage`.
 - Verified `npm.cmd run typecheck` and `npm.cmd run build` passed with **0 errors** (`2,059` modules built in `6.17s`).
+
+### 2026-12-31 — Phase 6: Automated Testing, Bundle Optimization & GitHub Actions CI
+- Added `backend/tests/test_ml_and_edge_cases_phase6.py` covering ML artifact & feature-order contract, bidirectional/inverted calibration math, Tetens VPD zones & clamping, `conservative`/`balanced`/`aggressive` sensitivity presets, emergency guardrail override transparency, cross-user resource isolation (`404`), and demo seed photo backfill.
+- Installed **Vitest** in `frontend/` and added `frontend/src/utils/format.test.ts` (`6/6` tests passing in `250ms`) covering `computeVpdFromInputs`, `formatConfidence`, `getInitials`, `formatDate`, and `formatRelativeTime`.
+- Configured Rollup `manualChunks` in `frontend/vite.config.ts` (`react-vendor`, `charts-vendor`, `icons-vendor`), eliminating the `> 500 kB` Vite chunk warning (`dist/assets/index-*.js` reduced from `867.90 kB` to `360.51 kB`, built in `3.58s`).
+- Created `.github/workflows/ci.yml` with 3 parallel jobs on `push`/`pull_request` to `main`: `ml-contract` (zero-warning feature-order check), `backend-test` (PostgreSQL 16 service container + demo seed + `pytest`), and `frontend-ci` (`npm ci`, `test`, `typecheck`, `build`).
+- Verified full local suite: **`19 passed` in pytest** (`5.60s`), **`6/6` passed in Vitest**, `typecheck` exit `0`, and `vite build` exit `0`.

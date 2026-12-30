@@ -1,0 +1,133 @@
+name: Greenpulse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ml-contract:
+    name: ML Artifact & Feature Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ML serving dependencies
+        run: python -m pip install --upgrade pip numpy pandas scikit-learn joblib
+
+      - name: Verify model artifacts and feature order without warnings
+        run: |
+          python -W error::UserWarning - <<'EOF'
+          import json
+          from pathlib import Path
+          import joblib
+          import pandas as pd
+
+          model_path = Path("ml/artifacts/greenpulse_model.joblib")
+          meta_path = Path("ml/artifacts/model_metadata.json")
+          assert model_path.is_file(), f"Missing {model_path}"
+          assert meta_path.is_file(), f"Missing {meta_path}"
+
+          meta = json.loads(meta_path.read_text(encoding="utf-8"))
+          expected_order = ["Soil Moisture", "Temperature", "Air Humidity"]
+          assert meta["feature_order"] == expected_order, meta["feature_order"]
+
+          model = joblib.load(model_path)
+          assert list(model.feature_names_in_) == expected_order
+
+          dry_df = pd.DataFrame([{"Soil Moisture": 452.0, "Temperature": 28.0, "Air Humidity": 60.0}])[expected_order]
+          wet_df = pd.DataFrame([{"Soil Moisture": 881.0, "Temperature": 28.0, "Air Humidity": 60.0}])[expected_order]
+          p_dry = float(model.predict_proba(dry_df)[0, 1])
+          p_wet = float(model.predict_proba(wet_df)[0, 1])
+          print(f"ML_CONTRACT_OK p_dry={p_dry:.4f} p_wet={p_wet:.4f}")
+          assert p_dry > 0.90, f"Expected dry probability > 0.90, got {p_dry}"
+          assert p_wet < 0.10, f"Expected wet probability < 0.10, got {p_wet}"
+          EOF
+
+  backend-test:
+    name: Backend Pytest Suite (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: greenpulse
+          POSTGRES_PASSWORD: greenpulse_ci_password
+          POSTGRES_DB: greenpulse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+psycopg://greenpulse:greenpulse_ci_password@localhost:5432/greenpulse
+      JWT_SECRET_KEY: ci-test-secret-key-at-least-32-chars
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Initialize PostgreSQL schema and verify idempotent demo seed
+        run: |
+          python - <<'EOF'
+          import sys
+          sys.path.insert(0, "backend")
+          from app.db.session import Base, SessionLocal, engine
+          from app.db.seed import seed_demo_account
+          from app.db.models import Plant
+          from sqlalchemy import select
+
+          Base.metadata.create_all(bind=engine)
+          with SessionLocal() as db:
+              user = seed_demo_account(db)
+              plants = db.scalars(select(Plant).where(Plant.user_id == user.id)).all()
+              assert len(plants) == 3, f"Expected 3 demo plants, got {len(plants)}"
+              assert all(bool(p.photo_url) for p in plants)
+          print("PG_CI_SEED_OK")
+          EOF
+
+      - name: Run pytest suite
+        run: pytest backend/tests -v
+
+  frontend-ci:
+    name: Frontend Test, Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production bundle
+        run: npm run build

@@ -149,7 +149,9 @@ export function DashboardPage() {
             {/* Tile 1: Hero Emerald Gradient Card */}
             <Link
               to="/monitoring/soil-moisture"
-              className="gp-shimmer-once group flex min-h-[162px] flex-col justify-between rounded-3xl gp-gradient-card p-6 text-white shadow-[0_18px_38px_-14px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#289E5D]"
+              className={`relative gp-shimmer-once group flex min-h-[162px] flex-col justify-between rounded-3xl gp-gradient-card p-6 text-white shadow-[0_18px_38px_-14px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#289E5D] ${
+                switchNonce > 0 ? "gp-glow-flash" : ""
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -376,7 +378,9 @@ export function DashboardPage() {
             <Card
               key={`ai-${activePlant.id}-${switchNonce}`}
               padding="lg"
-              className="gp-plant-pop gp-shimmer-once flex flex-col justify-between lg:col-span-4"
+              className={`relative gp-plant-pop gp-shimmer-once flex flex-col justify-between lg:col-span-4 ${
+                switchNonce > 0 ? "gp-glow-flash" : ""
+              }`}
             >
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">

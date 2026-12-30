@@ -30,7 +30,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
             key={`${activePlant.id}-${switchNonce}`}
             to="/plants"
             title="Switch active plant"
-            className="gp-plant-pop gp-shimmer-once group inline-flex max-w-full items-center gap-3 rounded-full gp-tile-soft py-1.5 pl-1.5 pr-3.5 transition hover:-translate-y-0.5 hover:bg-[#E7F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#19633B]/35"
+            className={`relative group inline-flex max-w-full items-center gap-3 rounded-full gp-tile-soft py-1.5 pl-1.5 pr-3.5 transition hover:-translate-y-0.5 hover:bg-[#E7F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#19633B]/35 ${
+              switchNonce > 0 ? "gp-plant-pop gp-shimmer-once gp-glow-flash" : ""
+            }`}
           >
             {activePlant.photo_url ? (
               <img
