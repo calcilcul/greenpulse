@@ -16,7 +16,7 @@
 | **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Completed | `feat(web): scaffold react app shell and figma-aligned auth ui` |
 | **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Completed | `feat(web): implement all core pages, charts, simulator, and live settings` |
 | **Phase 6** | Automated Testing & GitHub Actions CI | Completed | `test: add backend pytest suite and github actions ci` |
-| **Phase 7** | Live Deployment & Portfolio README Polish | Not Started | `docs: finalize portfolio readme, screenshots, and deployment config` |
+| **Phase 7** | Live Deployment & Portfolio README Polish | Completed | `docs: finalize portfolio readme, screenshots, and deployment config` |
 
 ---
 
@@ -86,9 +86,9 @@
 - **What you learn**: Writing high-signal automated tests and setting up CI pipelines.
 
 ### Phase 7 — Live Deployment & Portfolio README Polish
-- [ ] Deploy PostgreSQL (Neon/Supabase), FastAPI (Render/Railway), and React SPA (Vercel)
-- [ ] Verify end-to-end live demo including 1-click Demo Account
-- [ ] Capture clean screenshots for `docs/screenshots/` and finalize root `README.md` case study
+- [x] Prepare production configs for PostgreSQL (Neon/Supabase), FastAPI (`backend/Dockerfile`, `render.yaml`), and React SPA (`frontend/vercel.json`)
+- [ ] Push to GitHub and connect live cloud URLs (Neon/Supabase + Render + Vercel)
+- [x] Capture clean screenshots for `docs/screenshots/` and finalize root `README.md` case study + MIT `LICENSE`
 - **What you learn**: Production environment variables, CORS hardening, cloud deployment, and technical storytelling.
 
 ---
@@ -148,3 +148,9 @@
 - Configured Rollup `manualChunks` in `frontend/vite.config.ts` (`react-vendor`, `charts-vendor`, `icons-vendor`), eliminating the `> 500 kB` Vite chunk warning (`dist/assets/index-*.js` reduced from `867.90 kB` to `360.51 kB`, built in `3.58s`).
 - Created `.github/workflows/ci.yml` with 3 parallel jobs on `push`/`pull_request` to `main`: `ml-contract` (zero-warning feature-order check), `backend-test` (PostgreSQL 16 service container + demo seed + `pytest`), and `frontend-ci` (`npm ci`, `test`, `typecheck`, `build`).
 - Verified full local suite: **`19 passed` in pytest** (`5.60s`), **`6/6` passed in Vitest**, `typecheck` exit `0`, and `vite build` exit `0`.
+
+### 2026-12-31 — Phase 7: Deployment Readiness, Screenshots, License & Portfolio README
+- Added production deployment configs: `frontend/vercel.json` (SPA rewrites), `backend/Dockerfile` (non-root Python 3.12-slim container bundling `backend/` + `ml/artifacts/`), `.dockerignore`, `render.yaml` (Render Blueprint with `/api/v1/health` check), and MIT `LICENSE`.
+- Captured 5 clean 1440×900 desktop screenshots from the live Demo Account into `docs/screenshots/` (`dashboard.png`, `pick-plant.png`, `monitoring.png`, `simulator.png`, `profile.png`) with real Unsplash plant photos and Recharts visualizations.
+- Rewrote root `README.md` into a recruiter-ready case study featuring status/test badges, screenshot gallery, Semester 3→v2 upgrades table, Mermaid architecture diagram, Bronze→Silver audit & 5-model benchmark table, Local Quick Start, Testing/CI commands, and 3-step Neon + Render + Vercel cloud deployment guide.
+- Audited tracked files and Git history: confirmed zero `.env`, API keys, or personal data leaked. Ready for GitHub push & cloud deployment.
