@@ -35,7 +35,7 @@ const QUICK_SAMPLES = [
 ];
 
 export function MonitoringPage() {
-  const { activePlant, refreshPlants, refreshNotifications } = useActivePlant();
+  const { activePlant, switchNonce, refreshPlants, refreshNotifications } = useActivePlant();
 
   const [moisturePct, setMoisturePct] = useState("48");
   const [temperatureC, setTemperatureC] = useState("27");
@@ -146,7 +146,10 @@ export function MonitoringPage() {
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       {/* Row 1: 3 Clickable KPI Cards (Figma Image 4 top row) */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div
+        key={`mon-row1-${activePlant.id}-${switchNonce}`}
+        className="gp-plant-pop grid grid-cols-1 gap-5 md:grid-cols-3"
+      >
         <Link
           to="/monitoring/temperature"
           className="group rounded-3xl gp-tile gp-tile-interactive p-6"
@@ -219,7 +222,10 @@ export function MonitoringPage() {
       </div>
 
       {/* Row 2: Donut Gauge + Growth Status / Notes / Time Tracker */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div
+        key={`mon-row2-${activePlant.id}-${switchNonce}`}
+        className="gp-plant-pop grid grid-cols-1 gap-6 lg:grid-cols-12"
+      >
         <Card padding="lg" className="lg:col-span-6">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-base font-bold text-[#111815]">Soil moisture now</h2>
@@ -279,7 +285,7 @@ export function MonitoringPage() {
                 </p>
 
                 {latest.watered ? (
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[#D1E7DD] px-4 py-2 text-xs font-semibold text-[#0F5132]">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#DDF5E8] to-[#C2EBDA] px-4 py-2 text-xs font-semibold text-[#0D4F30] shadow-[0_8px_18px_-8px_rgba(21,98,57,0.4),inset_0_1px_0_rgba(255,255,255,0.85)]">
                     <CheckCircle2 className="h-4 w-4" /> Marked as watered
                   </div>
                 ) : (
@@ -397,13 +403,18 @@ export function MonitoringPage() {
         </form>
 
         {lastSaved && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#EEF7F2] px-4 py-3 text-sm text-[#134E2E]">
-            <span>
-              Saved reading #{lastSaved.id}:{" "}
-              <strong>{lastSaved.prediction.status_label}</strong> (confidence{" "}
-              {formatConfidence(lastSaved.prediction.ml_probability)}, VPD{" "}
-              {lastSaved.agronomic.vpd_kpa} kPa — {lastSaved.agronomic.vpd_status})
-            </span>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-[#EAF8F0] to-[#D6F1E2] px-5 py-3.5 text-sm text-[#0D4F30] shadow-[0_12px_28px_-12px_rgba(21,98,57,0.28),inset_0_1px_0_rgba(255,255,255,0.9)]">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl gp-gradient-emerald text-white shadow-[0_6px_14px_-6px_rgba(12,59,34,0.5)]">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <span>
+                Saved reading #{lastSaved.id}:{" "}
+                <strong>{lastSaved.prediction.status_label}</strong> (confidence{" "}
+                {formatConfidence(lastSaved.prediction.ml_probability)}, VPD{" "}
+                {lastSaved.agronomic.vpd_kpa} kPa — {lastSaved.agronomic.vpd_status})
+              </span>
+            </div>
             <Link to="/history" className="text-xs font-semibold underline">
               View in History →
             </Link>

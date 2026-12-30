@@ -1,6 +1,5 @@
-import { Bell, Clock, Menu, Search } from "lucide-react";
-import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Bell, ChevronRight, Menu, Sprout } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useActivePlant } from "../../hooks/useActivePlant";
 import { useAuth } from "../../hooks/useAuth";
 import { getInitials } from "../../utils/format";
@@ -11,13 +10,8 @@ interface TopBarProps {
 
 export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const { user } = useAuth();
-  const { unreadCount, searchQuery, setSearchQuery } = useActivePlant();
-  const navigate = useNavigate();
-
-  const handleSearchSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    navigate("/plants");
-  };
+  const { activePlant, unreadCount, switchNonce } = useActivePlant();
+  const latest = activePlant?.latest_reading ?? null;
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-[1.75rem] gp-tile px-4 py-3 sm:px-6">
@@ -31,28 +25,64 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64746D]" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search plants..."
-            className="w-full rounded-full gp-tile-soft py-2.5 pl-10 pr-4 text-sm text-[#111815] placeholder:text-[#64746D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#19633B]/25 transition"
-          />
-        </form>
+        {activePlant ? (
+          <Link
+            key={`${activePlant.id}-${switchNonce}`}
+            to="/plants"
+            title="Switch active plant"
+            className="gp-plant-pop gp-shimmer-once group inline-flex max-w-full items-center gap-3 rounded-full gp-tile-soft py-1.5 pl-1.5 pr-3.5 transition hover:-translate-y-0.5 hover:bg-[#E7F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#19633B]/35"
+          >
+            {activePlant.photo_url ? (
+              <img
+                src={activePlant.photo_url}
+                alt={activePlant.name}
+                className="h-9 w-9 shrink-0 rounded-full object-cover shadow-[0_6px_14px_-6px_rgba(12,59,34,0.4)]"
+              />
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full gp-gradient-emerald text-white shadow-[0_6px_14px_-6px_rgba(12,59,34,0.45)]">
+                <Sprout className="h-4 w-4" />
+              </span>
+            )}
+
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="min-w-0 leading-tight">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64746D]">
+                  Active Plant
+                </p>
+                <p className="max-w-[150px] truncate text-sm font-bold text-[#111815] sm:max-w-[200px]">
+                  {activePlant.name}
+                </p>
+              </div>
+
+              <span
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                  latest?.need_water
+                    ? "bg-[#D97706] shadow-[0_0_8px_rgba(217,119,6,0.7)]"
+                    : "bg-[#198754] shadow-[0_0_8px_rgba(25,135,84,0.7)]"
+                }`}
+              />
+
+              {latest && (
+                <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-xs font-bold tabular-nums text-[#0C3B22] shadow-[0_4px_10px_-6px_rgba(12,59,34,0.28)] sm:inline-block">
+                  {latest.soil_moisture_pct.toFixed(0)}%
+                </span>
+              )}
+
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#64746D] transition-transform group-hover:translate-x-0.5 group-hover:text-[#125230]" />
+            </div>
+          </Link>
+        ) : (
+          <Link
+            to="/plants"
+            className="inline-flex items-center gap-2 rounded-full gp-tile-soft px-4 py-2 text-xs font-semibold text-[#156239] transition hover:bg-[#E7F3EC]"
+          >
+            <Sprout className="h-4 w-4" />
+            Pick a plant
+          </Link>
+        )}
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <Link
-          to="/history"
-          title="Reading History"
-          aria-label="Open reading history"
-          className="flex h-10 w-10 items-center justify-center rounded-full gp-tile-soft text-[#4A5852] transition hover:-translate-y-0.5 hover:bg-[#E7F3EC] hover:text-[#125230] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#19633B]/35"
-        >
-          <Clock className="h-[18px] w-[18px]" />
-        </Link>
-
         <Link
           to="/notifications"
           title="Notifications"

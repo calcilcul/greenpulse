@@ -109,21 +109,23 @@ export function ControlPage() {
       </div>
 
       {/* Info notice */}
-      <div className="flex items-start gap-2.5 rounded-2xl bg-[#E8F4F8] px-4 py-3 text-sm text-[#0C5460]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>
+      <div className="flex items-start gap-3 rounded-3xl bg-gradient-to-br from-[#ECF6F9] to-[#DCEEF3] px-5 py-3.5 text-sm text-[#0C5460] shadow-[0_12px_28px_-12px_rgba(12,84,96,0.25),inset_0_1px_0_rgba(255,255,255,0.9)]">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0C5460] to-[#138496] text-white shadow-[0_6px_14px_-6px_rgba(12,84,96,0.5)]">
+          <Info className="h-4 w-4" />
+        </span>
+        <p className="pt-0.5 leading-snug">
           <strong>Simulation Mode:</strong> predictions call{" "}
-          <code className="rounded bg-white/70 px-1.5 py-0.5 font-mono text-xs">
+          <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-xs shadow-sm">
             POST /api/v1/predict
           </code>{" "}
           and are <strong>not saved to History</strong> until you explicitly click{" "}
-          <strong>Save to History</strong>.
+          <strong>Save</strong>.
         </p>
       </div>
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
       {savedNotice && (
-        <div className="flex items-center justify-between rounded-2xl bg-[#D1E7DD] px-4 py-3 text-sm font-medium text-[#0F5132]">
+        <div className="flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-[#EAF8F0] to-[#D6F1E2] px-5 py-3.5 text-sm font-medium text-[#0D4F30] shadow-[0_12px_28px_-12px_rgba(21,98,57,0.28),inset_0_1px_0_rgba(255,255,255,0.9)]">
           <span>{savedNotice}</span>
           <Link to="/history" className="underline text-xs font-semibold">
             Open History →

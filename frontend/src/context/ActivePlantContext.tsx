@@ -1,8 +1,25 @@
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useAuth } from "../hooks/useAuth";
 import { notificationsService } from "../services/notifications.service";
 import { plantsService } from "../services/plants.service";
 import type { Plant } from "../types/api";
+
+export interface PlantSwitchNotice {
+  plantName: string;
+  scientificName: string | null;
+  moisturePct: number | null;
+  needWater: boolean;
+  photoUrl: string | null;
+  nonce: number;
+}
 
 export interface ActivePlantContextValue {
   plants: Plant[];
@@ -10,8 +27,9 @@ export interface ActivePlantContextValue {
   unreadCount: number;
   isLoadingPlants: boolean;
   plantsError: string | null;
-  searchQuery: string;
-  setSearchQuery: (q: string) => void;
+  switchNonce: number;
+  switchNotice: PlantSwitchNotice | null;
+  dismissSwitchNotice: () => void;
   refreshPlants: () => Promise<void>;
   refreshNotifications: () => Promise<void>;
   pickPlant: (plantId: number) => Promise<void>;
@@ -25,7 +43,17 @@ export function ActivePlantProvider({ children }: { children: ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoadingPlants, setIsLoadingPlants] = useState(false);
   const [plantsError, setPlantsError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [switchNonce, setSwitchNonce] = useState(0);
+  const [switchNotice, setSwitchNotice] = useState<PlantSwitchNotice | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const dismissSwitchNotice = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setSwitchNotice(null);
+  }, []);
 
   const refreshPlants = useCallback(async () => {
     if (!isAuthenticated) {
@@ -65,16 +93,46 @@ export function ActivePlantProvider({ children }: { children: ReactNode }) {
       setPlants([]);
       setUnreadCount(0);
       setPlantsError(null);
-      setSearchQuery("");
+      dismissSwitchNotice();
     }
-  }, [isAuthenticated, refreshPlants, refreshNotifications]);
+  }, [isAuthenticated, refreshPlants, refreshNotifications, dismissSwitchNotice]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const pickPlant = useCallback(
     async (plantId: number) => {
+      const targetBefore = plants.find((p) => p.id === plantId) ?? null;
       await plantsService.activate(plantId);
-      await refreshPlants();
+      const list = await plantsService.list();
+      setPlants(list);
+      const activated = list.find((p) => p.id === plantId) ?? targetBefore;
+      if (activated) {
+        const nextNonce = Date.now();
+        setSwitchNonce(nextNonce);
+        setSwitchNotice({
+          plantName: activated.name,
+          scientificName: activated.scientific_name,
+          moisturePct: activated.latest_reading?.soil_moisture_pct ?? null,
+          needWater: Boolean(activated.latest_reading?.need_water),
+          photoUrl: activated.photo_url,
+          nonce: nextNonce,
+        });
+        if (toastTimerRef.current !== null) {
+          window.clearTimeout(toastTimerRef.current);
+        }
+        toastTimerRef.current = window.setTimeout(() => {
+          setSwitchNotice(null);
+          toastTimerRef.current = null;
+        }, 3200);
+      }
     },
-    [refreshPlants]
+    [plants]
   );
 
   const activePlant = useMemo(() => {
@@ -89,8 +147,9 @@ export function ActivePlantProvider({ children }: { children: ReactNode }) {
       unreadCount,
       isLoadingPlants,
       plantsError,
-      searchQuery,
-      setSearchQuery,
+      switchNonce,
+      switchNotice,
+      dismissSwitchNotice,
       refreshPlants,
       refreshNotifications,
       pickPlant,
@@ -101,7 +160,9 @@ export function ActivePlantProvider({ children }: { children: ReactNode }) {
       unreadCount,
       isLoadingPlants,
       plantsError,
-      searchQuery,
+      switchNonce,
+      switchNotice,
+      dismissSwitchNotice,
       refreshPlants,
       refreshNotifications,
       pickPlant,

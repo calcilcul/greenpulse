@@ -219,8 +219,11 @@ export function SettingsPage() {
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
       {savedMsg && (
-        <div className="rounded-2xl bg-[#D1E7DD] px-4 py-3 text-sm font-medium text-[#0F5132]">
-          {savedMsg}
+        <div className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-[#EAF8F0] to-[#D6F1E2] px-5 py-3.5 text-sm font-medium text-[#0D4F30] shadow-[0_12px_28px_-12px_rgba(21,98,57,0.28),inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl gp-gradient-emerald text-white shadow-[0_6px_14px_-6px_rgba(12,59,34,0.5)]">
+            <Check className="h-4 w-4" />
+          </span>
+          <span>{savedMsg}</span>
         </div>
       )}
 

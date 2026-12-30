@@ -68,8 +68,15 @@ function DarkTrackerClockCard({ lastSyncLabel }: { lastSyncLabel: string }) {
 }
 
 export function DashboardPage() {
-  const { plants, activePlant, isLoadingPlants, plantsError, refreshPlants, pickPlant } =
-    useActivePlant();
+  const {
+    plants,
+    activePlant,
+    isLoadingPlants,
+    plantsError,
+    switchNonce,
+    refreshPlants,
+    pickPlant,
+  } = useActivePlant();
   const [switchingId, setSwitchingId] = useState<number | null>(null);
 
   if (isLoadingPlants) {
@@ -135,11 +142,14 @@ export function DashboardPage() {
       ) : (
         <>
           {/* ROW 1: 4 Tall Proportional Donezo-Style KPI Bento Tiles */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div
+            key={`kpi-${activePlant.id}-${switchNonce}`}
+            className="gp-plant-pop grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+          >
             {/* Tile 1: Hero Emerald Gradient Card */}
             <Link
               to="/monitoring/soil-moisture"
-              className="group flex min-h-[162px] flex-col justify-between rounded-3xl gp-gradient-card p-6 text-white shadow-[0_18px_38px_-14px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#289E5D]"
+              className="gp-shimmer-once group flex min-h-[162px] flex-col justify-between rounded-3xl gp-gradient-card p-6 text-white shadow-[0_18px_38px_-14px_rgba(12,59,34,0.48)] transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#289E5D]"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -286,7 +296,11 @@ export function DashboardPage() {
           {/* ROW 2: 3 Balanced Tall Columns (never flat or stretched) */}
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
             {/* LEFT (5 cols): Tall Active Plant Showcase */}
-            <Card padding="lg" className="flex flex-col justify-between lg:col-span-5">
+            <Card
+              key={`plant-${activePlant.id}-${switchNonce}`}
+              padding="lg"
+              className="gp-plant-pop flex flex-col justify-between lg:col-span-5"
+            >
               <div>
                 <div className="mb-5 flex items-center justify-between">
                   <h2 className="text-sm font-semibold uppercase tracking-wider text-[#64746D]">
@@ -359,7 +373,11 @@ export function DashboardPage() {
             </Card>
 
             {/* CENTER (4 cols): Tall AI Watering Recommendation & Hybrid Insights */}
-            <Card padding="lg" className="flex flex-col justify-between lg:col-span-4">
+            <Card
+              key={`ai-${activePlant.id}-${switchNonce}`}
+              padding="lg"
+              className="gp-plant-pop gp-shimmer-once flex flex-col justify-between lg:col-span-4"
+            >
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-base font-bold text-[#111815]">AI Watering Decision</h2>
@@ -543,14 +561,33 @@ export function DashboardPage() {
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                              p.latest_reading?.need_water
-                                ? "bg-[#D97706]"
-                                : "bg-[#19633B]"
-                            }`}
-                          />
-                          <span className="truncate">{p.name}</span>
+                          {p.photo_url ? (
+                            <div className="relative h-8 w-8 shrink-0">
+                              <img
+                                src={p.photo_url}
+                                alt={p.name}
+                                className="h-8 w-8 rounded-full object-cover shadow-[0_4px_10px_-4px_rgba(12,59,34,0.35)]"
+                              />
+                              <span
+                                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                                  p.latest_reading?.need_water
+                                    ? "bg-[#D97706]"
+                                    : "bg-[#198754]"
+                                }`}
+                              />
+                            </div>
+                          ) : (
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                                p.latest_reading?.need_water
+                                  ? "bg-[#FFF3CD] text-[#8A4B08]"
+                                  : "bg-[#DDF5E8] text-[#0D4F30]"
+                              }`}
+                            >
+                              <Sprout className="h-4 w-4" />
+                            </span>
+                          )}
+                          <span className="truncate font-medium">{p.name}</span>
                         </div>
                         <span className="ml-2 shrink-0 tabular-nums text-[11px] text-[#64746D]">
                           {p.latest_reading

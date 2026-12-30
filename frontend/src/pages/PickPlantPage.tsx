@@ -4,8 +4,11 @@ import {
   KeyRound,
   Pencil,
   Plus,
+  Search,
+  SlidersHorizontal,
   Sprout,
   Trash2,
+  X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -18,17 +21,29 @@ import { useActivePlant } from "../hooks/useActivePlant";
 import { plantsService } from "../services/plants.service";
 import type { DeviceKeyResponse, Plant } from "../types/api";
 
+type PlantFilter = "all" | "needs_water" | "healthy" | "iot";
+type PlantSort = "active" | "driest" | "newest" | "name";
+
+const FILTER_OPTIONS: { key: PlantFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "needs_water", label: "Needs Watering" },
+  { key: "healthy", label: "Healthy" },
+  { key: "iot", label: "IoT Connected" },
+];
+
 export function PickPlantPage() {
   const {
     plants,
     activePlant,
     isLoadingPlants,
     plantsError,
-    searchQuery,
-    setSearchQuery,
     refreshPlants,
     pickPlant,
   } = useActivePlant();
+
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<PlantFilter>("all");
+  const [sortBy, setSortBy] = useState<PlantSort>("active");
 
   const [pickingId, setPickingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -41,16 +56,48 @@ export function PickPlantPage() {
   const [generatedKey, setGeneratedKey] = useState<DeviceKeyResponse | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const hasActiveFilters = query.trim().length > 0 || filter !== "all";
+
   const filteredPlants = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return plants;
-    return plants.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.scientific_name?.toLowerCase().includes(q) ?? false) ||
-        (p.description?.toLowerCase().includes(q) ?? false)
-    );
-  }, [plants, searchQuery]);
+    const q = query.trim().toLowerCase();
+    const list = plants.filter((p) => {
+      if (q) {
+        const matchesQuery =
+          p.name.toLowerCase().includes(q) ||
+          (p.scientific_name?.toLowerCase().includes(q) ?? false) ||
+          (p.description?.toLowerCase().includes(q) ?? false);
+        if (!matchesQuery) return false;
+      }
+
+      if (filter === "needs_water") {
+        return Boolean(p.latest_reading?.need_water);
+      }
+      if (filter === "healthy") {
+        return Boolean(p.latest_reading && !p.latest_reading.need_water);
+      }
+      if (filter === "iot") {
+        return p.has_device_key;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "active") {
+        if (a.id === activePlant?.id) return -1;
+        if (b.id === activePlant?.id) return 1;
+        return a.name.localeCompare(b.name);
+      }
+      if (sortBy === "driest") {
+        const ma = a.latest_reading?.soil_moisture_pct ?? 999;
+        const mb = b.latest_reading?.soil_moisture_pct ?? 999;
+        return ma - mb;
+      }
+      if (sortBy === "newest") {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+      return a.name.localeCompare(b.name);
+    });
+  }, [plants, activePlant?.id, query, filter, sortBy]);
 
   const handlePick = async (plantId: number) => {
     setActionError(null);
@@ -120,14 +167,92 @@ export function PickPlantPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {searchQuery && (
-            <Button variant="secondary" size="sm" onClick={() => setSearchQuery("")}>
-              Clear filter &ldquo;{searchQuery}&rdquo;
-            </Button>
-          )}
           <Link to="/plants/new">
             <Button leftIcon={<Plus className="h-4 w-4" />}>Add plant</Button>
           </Link>
+        </div>
+      </div>
+
+      {/* Floating Search + Filter + Sort Toolbar */}
+      <div className="gp-tile rounded-3xl p-4 space-y-3.5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="relative flex-1 md:max-w-md">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64746D]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by plant name, species, or notes..."
+              className="w-full rounded-full gp-tile-soft py-2.5 pl-10 pr-9 text-sm text-[#111815] placeholder:text-[#64746D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#19633B]/25 transition"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#64746D] hover:bg-[#DCE5DF]/60 hover:text-[#111815] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full gp-tile-soft px-3.5 py-2 text-xs text-[#4A5852]">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#156239]" />
+              <label htmlFor="plant-sort" className="font-medium">
+                Sort
+              </label>
+              <select
+                id="plant-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as PlantSort)}
+                className="bg-transparent font-semibold text-[#111815] focus:outline-none cursor-pointer"
+              >
+                <option value="active">Active First</option>
+                <option value="driest">Driest First</option>
+                <option value="newest">Newest</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+            </div>
+
+            <span className="rounded-full bg-[#EEF7F2] px-3 py-2 text-xs font-semibold tabular-nums text-[#156239]">
+              Showing {filteredPlants.length} of {plants.length}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTER_OPTIONS.map((opt) => {
+            const active = filter === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setFilter(opt.key)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  active
+                    ? "gp-btn-gradient text-white"
+                    : "gp-tile-soft text-[#4A5852] hover:bg-[#E7F3EC] hover:text-[#125230]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+              }}
+              className="ml-1 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[#842029] hover:bg-[#FCE0E3] transition cursor-pointer"
+            >
+              <X className="h-3 w-3" /> Reset filters
+            </button>
+          )}
         </div>
       </div>
 
@@ -148,16 +273,22 @@ export function PickPlantPage() {
       ) : filteredPlants.length === 0 ? (
         <EmptyState
           icon={<Sprout className="h-7 w-7" />}
-          title={searchQuery ? "No matching plants found" : "No plants added yet"}
+          title={hasActiveFilters ? "No matching plants found" : "No plants added yet"}
           description={
-            searchQuery
-              ? `No plants matched "${searchQuery}". Try clearing the search filter.`
+            hasActiveFilters
+              ? "No plants matched your current search or status filter. Try resetting filters."
               : "Create your first indoor plant profile to start tracking readings."
           }
           action={
-            searchQuery ? (
-              <Button variant="outline" onClick={() => setSearchQuery("")}>
-                Clear search
+            hasActiveFilters ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                }}
+              >
+                Reset filters
               </Button>
             ) : (
               <Link to="/plants/new">
@@ -196,12 +327,17 @@ export function PickPlantPage() {
 
                   {latest && (
                     <span
-                      className={`absolute right-5 top-5 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
+                      className={`absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tabular-nums shadow-[0_8px_18px_-6px_rgba(12,59,34,0.38),inset_0_1px_0_rgba(255,255,255,0.85)] ${
                         latest.need_water
-                          ? "bg-[#FFF3CD] text-[#8A4B08]"
-                          : "bg-[#D1E7DD] text-[#0F5132]"
+                          ? "bg-gradient-to-br from-[#FFF6D6] to-[#FDE6A4] text-[#7D4406]"
+                          : "bg-gradient-to-br from-[#DDF5E8] to-[#C2EBDA] text-[#0D4F30]"
                       }`}
                     >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          latest.need_water ? "bg-[#D97706]" : "bg-[#198754]"
+                        }`}
+                      />
                       {latest.soil_moisture_pct.toFixed(0)}%
                     </span>
                   )}

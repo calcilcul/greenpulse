@@ -1,4 +1,4 @@
-import { ArrowLeft, Sprout } from "lucide-react";
+import { ArrowLeft, Check, Sprout } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ErrorBanner } from "../components/common/ErrorBanner";
@@ -9,6 +9,7 @@ import { Input } from "../components/ui/Input";
 import { useActivePlant } from "../hooks/useActivePlant";
 import { plantsService } from "../services/plants.service";
 import { settingsService } from "../services/settings.service";
+import { CURATED_PLANT_PHOTOS } from "../utils/plantPhotos";
 
 export function PlantFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -208,6 +209,56 @@ export function PlantFormPage() {
               If soil moisture drops below this safety floor, Greenpulse triggers an{" "}
               <strong>Emergency Guardrail</strong> alert even if the ML model is uncertain.
             </p>
+          </div>
+
+          {/* Curated Plant Photo Picker */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-[#111815]">Choose a curated photo</p>
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setPhotoUrl("")}
+                  className="text-xs font-semibold text-[#64746D] hover:text-[#842029] cursor-pointer"
+                >
+                  Clear photo
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {CURATED_PLANT_PHOTOS.map((item) => {
+                const selected = photoUrl === item.url;
+                return (
+                  <button
+                    key={item.url}
+                    type="button"
+                    onClick={() => setPhotoUrl(item.url)}
+                    title={`${item.name} — ${item.credit}`}
+                    className={`group relative overflow-hidden rounded-2xl p-1.5 text-left transition cursor-pointer ${
+                      selected
+                        ? "bg-gradient-to-br from-[#DDF5E8] to-[#C2EBDA] shadow-[0_10px_22px_-10px_rgba(21,98,57,0.45)] ring-2 ring-[#156239]"
+                        : "gp-tile-soft hover:-translate-y-0.5 hover:bg-[#E7F3EC]"
+                    }`}
+                  >
+                    <div className="relative overflow-hidden rounded-xl">
+                      <img
+                        src={item.url}
+                        alt={item.name}
+                        className="h-20 w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      />
+                      {selected && (
+                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full gp-gradient-emerald text-white shadow">
+                          <Check className="h-3 w-3" />
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 truncate px-0.5 text-[11px] font-semibold text-[#111815]">
+                      {item.name}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <Input
