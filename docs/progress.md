@@ -1,0 +1,96 @@
+# Project Progress & Learning Tracker — Greenpulse v2
+
+> Track every phase from Phase 0 setup through Phase 7 live deployment.  
+> Update this file at the end of each phase before committing.
+
+---
+
+## Status Dashboard
+
+| Phase | Title | Status | Target Commit |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Blueprint Documentation & Monorepo Setup | Completed | `chore: initialize greenpulse monorepo and project documentation` |
+| **Phase 1** | Dataset & Reproducible ML Pipeline (`ml/`) | Not Started | `feat(ml): build reproducible benchmark and hybrid model artifacts` |
+| **Phase 2** | Backend Foundation, Database & JWT Auth (`backend/`) | Not Started | `feat(api): add database schema, jwt auth, and demo seeder` |
+| **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Not Started | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
+| **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Not Started | `feat(web): scaffold react app shell and auth pages` |
+| **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Not Started | `feat(web): implement dashboard, monitoring, history, and settings` |
+| **Phase 6** | Automated Testing & GitHub Actions CI | Not Started | `test: add backend pytest suite and github actions ci` |
+| **Phase 7** | Live Deployment & Portfolio README Polish | Not Started | `docs: finalize portfolio readme, screenshots, and deployment config` |
+
+---
+
+## Phase Checklists & Learning Objectives
+
+### Phase 0 — Blueprint Documentation & Monorepo Setup
+- [x] Agree on full-stack upgrade scope, tech stack, hybrid ML design, and Wokwi ESP32 integration
+- [x] Create 6 blueprint documents in `docs/` (`prd.md`, `architecture.md`, `design.md`, `ml-spec.md`, `api-spec.md`, `progress.md`)
+- [x] Create root `README.md`, `.gitignore`, and monorepo directory scaffold (`.gitkeep`)
+- [x] Initialize Git repository (`main` branch)
+- [ ] User reviews docs and makes the first Git commit
+- **What you learn**: Monorepo organization, documentation-driven development, ADRs, and Conventional Commits.
+
+### Phase 1 — Dataset & Reproducible ML Pipeline (`ml/`)
+- [ ] Fetch / validate Mendeley dataset (`greenpulse_mendeley.csv`, 3,000 rows)
+- [ ] Run EDA (scale direction, class balance, feature correlations, threshold analysis)
+- [ ] Benchmark 5 algorithms (Logistic Regression, Decision Tree, Random Forest, SVM, Gradient Boosting) with Stratified 5-Fold CV
+- [ ] Record Accuracy, Balanced Accuracy, Precision, Recall, F1, ROC-AUC, Brier Score, and latency
+- [ ] Export `ml/artifacts/greenpulse_model.joblib`, `model_metadata.json`, and confusion matrix chart
+- [ ] Generate Colab-compatible notebook in `ml/notebooks/`
+- **What you learn**: Preventing data leakage, interpreting feature dominance honestly, probability calibration, and packaging ML artifacts for production.
+
+### Phase 2 — Backend Foundation, Database & JWT Auth (`backend/`)
+- [ ] Configure Python virtual environment & `requirements.txt`
+- [ ] Set up FastAPI app structure, Pydantic `BaseSettings` config, and SQLAlchemy (`SQLite` dev / `PostgreSQL` prod)
+- [ ] Implement 5 ORM models (`users`, `user_settings`, `plants`, `sensor_readings`, `notifications`)
+- [ ] Implement password hashing, JWT tokens, and Auth routes (`/register`, `/login`, `/demo`, `/me`)
+- [ ] Add startup Demo Account seeder with realistic plants, readings, and notifications
+- **What you learn**: Relational schema design, secure password hashing, JWT authentication, and FastAPI dependency injection.
+
+### Phase 3 — Backend Core API, Hybrid ML Engine & IoT Ingest
+- [ ] Build `calibration.py`, `vpd.py`, and `inference.py` matching `docs/ml-spec.md`
+- [ ] Implement full Plant CRUD (`/plants`, edit, delete, activate, `device-key`)
+- [ ] Implement `/predict`, `/plants/{id}/readings`, `/readings/{id}/watered`, and CSV export
+- [ ] Implement `/settings`, `/profile`, and `/notifications`
+- [ ] Implement `POST /api/v1/iot/ingest` + Wokwi ESP32 sketch (`iot/wokwi/sketch.ino` + `diagram.json`)
+- **What you learn**: Layered REST API architecture, serving ML models in production, API-key hashing for IoT, and transactional side effects.
+
+### Phase 4 — Frontend Foundation & Auth UI (`frontend/`)
+- [ ] Scaffold React + Vite + TypeScript + Tailwind CSS + React Router
+- [ ] Define botanical green design tokens in Tailwind config/CSS from `docs/design.md`
+- [ ] Build typed API client, `AuthContext`, `ActivePlantContext`, and Protected Route guard
+- [ ] Build responsive App Shell (desktop sidebar, mobile drawer, top bar)
+- [ ] Build dark forest **Login** (with **Try Demo Account** button) and **Sign Up** pages
+- **What you learn**: TypeScript API typing, SPA routing, React Context auth flows, and responsive layout design.
+
+### Phase 5 — Frontend Core Pages, Charts & Simulator (`frontend/`)
+- [ ] Dashboard (active plant card, KPI tiles, reminders, AI recommendation panel)
+- [ ] Pick Plant grid + Add/Edit Plant form + Device Key modal + Delete modal
+- [ ] Monitoring (moisture gauge, Quick Sample Simulator, Mark as Watered)
+- [ ] Control / Simulation Mode (transparent hybrid ML + VPD + feature contribution inspector)
+- [ ] History (filter pills, trend chart, summary panel with plant name, CSV export)
+- [ ] Settings (live Dry/Wet calibration preview, sensitivity cards, reset defaults)
+- [ ] Notifications feed & Profile editor
+- **What you learn**: Data visualization, reusable state/form patterns, empty/loading/error UX, and end-to-end integration.
+
+### Phase 6 — Automated Testing & GitHub Actions CI
+- [ ] Backend `pytest` suite (feature order contract, calibration math, VPD, guardrail, auth, CRUD, IoT ingest)
+- [ ] Frontend `tsc --noEmit` & `npm run build` verification + visual browser review
+- [ ] Add `.github/workflows/ci.yml` for automated push/PR checks
+- **What you learn**: Writing high-signal automated tests and setting up CI pipelines.
+
+### Phase 7 — Live Deployment & Portfolio README Polish
+- [ ] Deploy PostgreSQL (Neon/Supabase), FastAPI (Render/Railway), and React SPA (Vercel)
+- [ ] Verify end-to-end live demo including 1-click Demo Account
+- [ ] Capture clean screenshots for `docs/screenshots/` and finalize root `README.md` case study
+- **What you learn**: Production environment variables, CORS hardening, cloud deployment, and technical storytelling.
+
+---
+
+## Decision & Learning Log
+
+### 2026-12-26 — Phase 0: Blueprint & Kickoff
+- Analyzed the full 44-page semester 3 report and 15 Google Colab screenshots.
+- Identified 5 critical upgrade opportunities: swapped feature order bug in `main.py`, raw vs percentage scale mismatch, hardcoded `if soil_moisture < 35` override masking ML, `localStorage` persistence limitations, and inactive UI controls (Edit Plant, Settings, plant name in History).
+- Documented honest insight about the Mendeley dataset: Logistic Regression reached ~99.83% accuracy mainly from `Soil Moisture` (`coef = -9.8747`), while `Temperature` (`0.0012`) and `Air Humidity` (`-0.0155`) were nearly ignored. Planned 5-model benchmark + VPD agronomic layer to add real value.
+- Scaffolded monorepo layout and initialized all 6 English specification documents in `docs/`.
