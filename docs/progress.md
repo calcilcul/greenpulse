@@ -11,8 +11,8 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Blueprint Documentation & Monorepo Setup | Completed | `chore: initialize greenpulse monorepo and project documentation` |
 | **Phase 1** | Dataset & Reproducible ML Pipeline (`ml/`) | Completed | `feat(ml): build reproducible 5-model benchmark and hybrid model artifacts` |
-| **Phase 2** | Backend Foundation, Database & JWT Auth (`backend/`) | Not Started | `feat(api): add database schema, jwt auth, and demo seeder` |
-| **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Not Started | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
+| **Phase 2** | Backend Foundation, Database & JWT Auth (`backend/`) | Completed | `feat(api): add postgresql schema, jwt auth, and demo seeder` |
+| **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Completed | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
 | **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Not Started | `feat(web): scaffold react app shell and auth pages` |
 | **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Not Started | `feat(web): implement dashboard, monitoring, history, and settings` |
 | **Phase 6** | Automated Testing & GitHub Actions CI | Not Started | `test: add backend pytest suite and github actions ci` |
@@ -40,19 +40,22 @@
 - **What you learn**: Preventing data leakage, interpreting feature dominance honestly, probability calibration, and packaging ML artifacts for production.
 
 ### Phase 2 — Backend Foundation, Database & JWT Auth (`backend/`)
-- [ ] Configure Python virtual environment & `requirements.txt`
-- [ ] Set up FastAPI app structure, Pydantic `BaseSettings` config, and SQLAlchemy + `psycopg` v3 connected to local **PostgreSQL 18** database (`greenpulse`, managed via pgAdmin)
-- [ ] Implement 5 ORM models (`users`, `user_settings`, `plants`, `sensor_readings`, `notifications`)
-- [ ] Implement password hashing, JWT tokens, and Auth routes (`/register`, `/login`, `/demo`, `/me`)
-- [ ] Add startup Demo Account seeder with realistic plants, readings, and notifications
+- [x] Configure Python virtual environment & `backend/requirements.txt` (FastAPI, SQLAlchemy 2.0, `psycopg` v3, PyJWT, Argon2)
+- [x] Set up FastAPI app structure, Pydantic `BaseSettings` config (`backend/.env.example`), and SQLAlchemy + `psycopg` v3 targeting local **PostgreSQL 18** (`greenpulse`, managed via pgAdmin)
+- [x] Implement 5 ORM models (`users`, `user_settings`, `plants`, `sensor_readings` with native `JSONB`, `notifications`)
+- [x] Implement Argon2 password hashing, HS256 JWT tokens, IoT device key hashing, and Auth routes (`/register`, `/login`, `/demo`, `/me`)
+- [x] Add idempotent startup Demo Account seeder (3 plants, 8 realistic readings, 3 notifications)
+- [x] Verify Phase 2 with `pytest` (`8/8` passed) and PostgreSQL DDL compilation
+- [x] Verify live local **PostgreSQL 18.4** connection (`SELECT 1`, all 5 tables & Demo Account created)
 - **What you learn**: Relational schema design, secure password hashing, JWT authentication, and FastAPI dependency injection.
 
 ### Phase 3 — Backend Core API, Hybrid ML Engine & IoT Ingest
-- [ ] Build `calibration.py`, `vpd.py`, and `inference.py` matching `docs/ml-spec.md`
-- [ ] Implement full Plant CRUD (`/plants`, edit, delete, activate, `device-key`)
-- [ ] Implement `/predict`, `/plants/{id}/readings`, `/readings/{id}/watered`, and CSV export
-- [ ] Implement `/settings`, `/profile`, and `/notifications`
-- [ ] Implement `POST /api/v1/iot/ingest` + Wokwi ESP32 sketch (`iot/wokwi/sketch.ino` + `diagram.json`)
+- [x] Build `calibration.py`, `vpd.py`, `inference.py`, and `notifications.py` matching `docs/ml-spec.md`
+- [x] Implement full Plant CRUD (`/plants`, edit, delete + fallback active promotion, activate, `device-key`)
+- [x] Implement `/predict` (stateless simulation), `/plants/{id}/readings`, `/readings/{id}/watered`, and CSV export
+- [x] Implement `/settings` (with live calibration & latest-reading preview), `/profile`, and `/notifications`
+- [x] Implement `POST /api/v1/iot/ingest` (`X-Device-Key` auth) + Wokwi ESP32 sketch (`iot/wokwi/sketch.ino`, `diagram.json`, `README.md`)
+- [x] Verify Phase 2 + Phase 3 with `pytest` (`13/13` passed) and live PostgreSQL 18.4 check
 - **What you learn**: Layered REST API architecture, serving ML models in production, API-key hashing for IoT, and transactional side effects.
 
 ### Phase 4 — Frontend Foundation & Auth UI (`frontend/`)
@@ -112,3 +115,14 @@
 - Verified excess kurtosis near `-1.2` across all features (`-1.128`, `-1.166`, `-1.183`), confirming near-uniform distributions and justifying VPD + plant-specific guardrails.
 - Overlap dropped from **`1,285` rows → `0` rows** after quarantine; retrained `LogisticRegression` improved **CV Balanced Acc `0.9971 → 0.9984`** and **Brier Score `0.0085 → 0.0075`**, while `DecisionTree`, `RandomForest`, and `GradientBoosting` reached `1.0000` CV BalAcc.
 - Synced updated artifacts, docs, and raw/audited dataset layout to Google Drive.
+
+### 2026-12-26 — Phase 2: Backend Foundation, PostgreSQL 18 ORM & JWT Auth
+- Installed FastAPI, SQLAlchemy 2.1, `psycopg` v3, `pydantic-settings`, `PyJWT`, `pwdlib[argon2]`, and `pytest` into shared root `.venv` (Python 3.14.5).
+- Built all 5 ORM tables matching `docs/architecture.md` using SQLAlchemy 2.0 `Mapped[]` syntax and PostgreSQL native `JSONB` (with JSON fallback for isolated SQLite tests).
+- Verified clean PostgreSQL DDL generation and passed `8/8` tests in `backend/tests/test_auth_phase2.py` covering `/health`, `/auth/register`, duplicate `409`, `/auth/login`, `/auth/me` Bearer protection, idempotent `/auth/demo` seeding, and IoT device key hashing.
+
+### 2026-12-26 — Phase 3: Core API, True Hybrid ML Engine & Wokwi ESP32 IoT Ingest
+- Built modular service layer (`calibration.py`, `vpd.py`, `inference.py`, `notifications.py`) separating ML inference, sensor calibration, VPD agronomic context, and emergency plant guardrails cleanly.
+- Implemented all remaining `/api/v1` endpoints: `/profile`, `/settings` (+ `/reset` & live preview), full `/plants` CRUD (+ activate & `device-key`), stateless `/predict`, persisted `/plants/{id}/readings` (+ CSV export & `/watered`), `/notifications`, and `POST /api/v1/iot/ingest` (`X-Device-Key`).
+- Added ready-to-run Wokwi ESP32 simulation (`iot/wokwi/sketch.ino`, `diagram.json`, `README.md`).
+- Full test suite passed (`13/13` in `6.21s`); live PostgreSQL **18.4** connectivity verified (`notifications`, `plants`, `sensor_readings`, `user_settings`, `users`).
