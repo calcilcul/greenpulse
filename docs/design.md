@@ -1,8 +1,8 @@
 # Design System & UI/UX Specification — Greenpulse v2
 
-> **Design Identity**: Botanical Emerald Green — Dark Forest Auth Pages + Crisp Light App Dashboard  
+> **Design Identity**: Botanical Emerald Green — Dark Forest Auth Pages (with organic notched showcase panel) + Floating Light App Shell inspired by the author's Figma & Donezo reference  
 > **Accessibility Baseline**: WCAG 2.1 AA (4.5:1 normal text contrast, 3:1 large text/UI components, visible focus rings)  
-> **Status**: Phase 0 — Planning & Blueprint
+> **Status**: Phase 4 — Figma + Donezo Direction Finalized
 
 > **Note**: External Better Design MCP lookups reached the free-tier query limit (25/25) during Phase 0 drafting, so these tokens apply standard WCAG AA contrast, 4px/8px spacing rhythm, and comprehensive data-state guidelines directly.
 
@@ -86,26 +86,35 @@ All spacing follows a **4px base unit** (Tailwind's default scale):
 
 ---
 
-## 4. App Shell Navigation
+## 4. App Shell Navigation (Figma Floating Card + Donezo Polish)
 
-### Left Sidebar (`248px` fixed on desktop)
-- **Brand Header**: Greenpulse leaf/pulse mark + `greenpulse` wordmark.
+- **Canvas & 3D Floating Tiles**: Soft green-tinted `#EDF2EF` outer canvas with **borderless floating `rounded-3xl` white tiles** using multi-layered ambient + contact shadows (`gp-tile`, `gp-tile-interactive`, `gp-tile-soft`, `gp-tile-mini`) instead of hard structural borders. Centered `max-w-[1380px]` shell with generous viewport padding (`sm:px-8 lg:px-10`).
+- **Emerald Gradient System**: Multi-stop botanical emerald gradients (`gp-gradient-emerald`, `gp-gradient-card`, `gp-btn-gradient`) applied across primary buttons, active Sidebar indicator strip, Sidebar AI footer card, Login/SignUp showcase panel, sensor icon badges, avatar, and AI Watering Status pill.
+- **Brand Mark**: Droplet + ECG heartbeat SVG (`greenpulse` wordmark).
+- **Active Nav Indicator**: Signature **vertical emerald bar** (`w-1.5 rounded-r-full bg-[#19633B]`) docked to the left edge of the floating Sidebar card.
+- **Table Header Style**: Deep forest emerald (`#13462A`) pill-rounded table headers across Monitoring Detail & History tables.
+- **Monitoring Sub-Pages**: Clicking any sensor KPI card (`Soil Moisture`, `Temperature`, `Air Humidity`, `VPD`) opens its dedicated green area chart + delta table (`/monitoring/:metric`).
+- **Control Page**: Styled with Figma's pill toggle & floating card layout, powered 100% by `POST /api/v1/predict` (AI Simulation Mode — no dummy controls).
+- **Settings Tabs**: Vertical pill tabs (`Calibration & AI`, `IoT Wokwi Key`, `Model Info`).
+- **Help Page**: Quick-start guide + ESP32 Wokwi integration steps.
+
+### Left Sidebar (`248px` fixed floating card on desktop)
+- **Brand Header**: Greenpulse droplet-ECG mark + `greenpulse` wordmark.
 - **Primary Group (`MENU`)**:
   1. `Dashboard` (`/dashboard`)
   2. `Monitoring` (`/monitoring`)
-  3. `Control` (`/control`) — Simulation Mode
+  3. `Control` (`/control`) — AI Simulation Mode
   4. `History` (`/history`)
-  5. `Pick Plant` (`/plants`)
-  6. `Settings` (`/settings`)
+  5. `Settings` (`/settings`)
 - **Secondary Group (`GENERAL`)**:
-  7. `Notifications` (`/notifications`) with unread dot/count
-  8. `Profile` (`/profile`)
-  9. `Log Out`
+  6. `Profile` (`/profile`)
+  7. `Help` (`/help`)
+  8. `Logout`
 
-### Top Bar (`64px` height, sticky)
+### Top Bar (`72px` floating card)
 - Mobile hamburger menu toggle (hidden on desktop).
-- Active plant pill indicator (e.g., `Active: Chamomile`) linking to `/plants`.
-- Right cluster: Notification bell icon with unread count badge (opens popover drawer or links to `/notifications`) + User avatar/name menu.
+- Rounded-full Search bar (`Search plants...`) filtering plants and linking directly to `/plants`.
+- Right cluster: Circular History icon button (`/history`), circular Notification bell button with live unread badge (`/notifications`), and User avatar/name menu (`/profile`).
 
 ---
 

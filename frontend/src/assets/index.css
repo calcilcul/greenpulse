@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-gp-950: #051e11;
+  --color-gp-900: #0c3b22;
+  --color-gp-800: #125230;
+  --color-gp-700: #156239;
+  --color-gp-600: #1f834c;
+  --color-gp-500: #289e5d;
+  --color-gp-100: #d8eee2;
+  --color-gp-50: #eef7f2;
+
+  --color-canvas: #edf2ef;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f4f8f6;
+  --color-border: #dce5df;
+  --color-text-primary: #111815;
+  --color-text-secondary: #4a5852;
+  --color-text-muted: #64746d;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-text-primary);
+  }
+}
+
+/* Borderless 3D floating white tile */
+.gp-tile {
+  background: #ffffff;
+  box-shadow:
+    0 14px 34px -14px rgba(12, 59, 34, 0.14),
+    0 4px 12px -4px rgba(12, 59, 34, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.gp-tile-interactive {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.gp-tile-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 42px -14px rgba(12, 59, 34, 0.18),
+    0 6px 16px -4px rgba(12, 59, 34, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Borderless soft nested tile (Description, Monitoring wrapper, search/icon pills) */
+.gp-tile-soft {
+  background: linear-gradient(160deg, #f6faf8 0%, #eff5f2 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(12, 59, 34, 0.05),
+    0 6px 18px -10px rgba(12, 59, 34, 0.08);
+}
+
+/* Elevated mini-tile for sensor KPI items inside Monitoring */
+.gp-tile-mini {
+  background: #ffffff;
+  box-shadow:
+    0 8px 20px -10px rgba(12, 59, 34, 0.14),
+    0 2px 6px -2px rgba(12, 59, 34, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.gp-tile-mini:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 26px -10px rgba(12, 59, 34, 0.19),
+    0 4px 10px -3px rgba(12, 59, 34, 0.08);
+}
+
+/* Lush multi-stop botanical emerald gradients */
+.gp-gradient-emerald {
+  background: linear-gradient(135deg, #0c3b22 0%, #156239 52%, #249457 100%);
+}
+
+.gp-gradient-card {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(64, 211, 132, 0.3), transparent 52%),
+    radial-gradient(circle at 10% 90%, rgba(16, 118, 66, 0.35), transparent 50%),
+    linear-gradient(155deg, #092b18 0%, #125230 52%, #1f834c 100%);
+}
+
+.gp-btn-gradient {
+  background: linear-gradient(135deg, #0e4427 0%, #176c3f 55%, #249457 100%);
+  box-shadow:
+    0 10px 22px -8px rgba(15, 76, 43, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.gp-btn-gradient:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 28px -8px rgba(15, 76, 43, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.gp-btn-gradient:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.gp-dark-tracker {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(56, 200, 120, 0.35), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(145deg, #072213 0%, #0f4729 55%, #1f834c 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

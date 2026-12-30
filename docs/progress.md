@@ -13,8 +13,8 @@
 | **Phase 1** | Dataset & Reproducible ML Pipeline (`ml/`) | Completed | `feat(ml): build reproducible 5-model benchmark and hybrid model artifacts` |
 | **Phase 2** | Backend Foundation, Database & JWT Auth (`backend/`) | Completed | `feat(api): add postgresql schema, jwt auth, and demo seeder` |
 | **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Completed | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
-| **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Not Started | `feat(web): scaffold react app shell and auth pages` |
-| **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Not Started | `feat(web): implement dashboard, monitoring, history, and settings` |
+| **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Completed | `feat(web): scaffold react app shell and figma-aligned auth ui` |
+| **Phase 5** | Frontend Core Pages, Charts & Simulator (`frontend/`) | Completed | `feat(web): implement all core pages, charts, simulator, and live settings` |
 | **Phase 6** | Automated Testing & GitHub Actions CI | Not Started | `test: add backend pytest suite and github actions ci` |
 | **Phase 7** | Live Deployment & Portfolio README Polish | Not Started | `docs: finalize portfolio readme, screenshots, and deployment config` |
 
@@ -59,21 +59,24 @@
 - **What you learn**: Layered REST API architecture, serving ML models in production, API-key hashing for IoT, and transactional side effects.
 
 ### Phase 4 — Frontend Foundation & Auth UI (`frontend/`)
-- [ ] Scaffold React + Vite + TypeScript + Tailwind CSS + React Router
-- [ ] Define botanical green design tokens in Tailwind config/CSS from `docs/design.md`
-- [ ] Build typed API client, `AuthContext`, `ActivePlantContext`, and Protected Route guard
-- [ ] Build responsive App Shell (desktop sidebar, mobile drawer, top bar)
-- [ ] Build dark forest **Login** (with **Try Demo Account** button) and **Sign Up** pages
+- [x] Scaffold React + Vite + TypeScript + Tailwind CSS v4 + React Router + Lucide + Recharts
+- [x] Sync `docs/design.md` and define botanical green tokens inspired by user's Figma & Donezo reference
+- [x] Build typed API services (`services/`), `types/api.ts`, `AuthContext`, `ActivePlantContext`, and `ProtectedRoute`
+- [x] Build responsive floating App Shell (`Sidebar` with vertical green active strip + mobile drawer, `TopBar` with search, history, unread notification bell, user menu)
+- [x] Build dark botanical **Login** (organic notched quote card + **Try Demo Account 1-Click**), **Sign Up**, and live **Dashboard** preview wired to PostgreSQL 18
+- [x] Verify `npm.cmd run typecheck` & `npm.cmd run build` (`0` errors, clean `3.47s` bundle)
 - **What you learn**: TypeScript API typing, SPA routing, React Context auth flows, and responsive layout design.
 
 ### Phase 5 — Frontend Core Pages, Charts & Simulator (`frontend/`)
-- [ ] Dashboard (active plant card, KPI tiles, reminders, AI recommendation panel)
-- [ ] Pick Plant grid + Add/Edit Plant form + Device Key modal + Delete modal
-- [ ] Monitoring (moisture gauge, Quick Sample Simulator, Mark as Watered)
-- [ ] Control / Simulation Mode (transparent hybrid ML + VPD + feature contribution inspector)
-- [ ] History (filter pills, trend chart, summary panel with plant name, CSV export)
-- [ ] Settings (live Dry/Wet calibration preview, sensitivity cards, reset defaults)
-- [ ] Notifications feed & Profile editor
+- [x] Dashboard redesigned into full-width 2-row tall Donezo + Figma Bento (4 KPI tiles + 3 balanced columns)
+- [x] Pick Plant dark emerald gradient cards + Add/Edit Plant form + IoT Device Key modal + Delete modal
+- [x] Monitoring (Recharts radial moisture gauge, clickable KPI cards, Quick Sample Simulator, Mark as Watered)
+- [x] Dedicated Sensor Detail Area Charts (`/monitoring/:metric`) with dark emerald header delta tables
+- [x] Control / AI Simulation Mode (interactive sliders, ML probability vs threshold bar, guardrail, VPD, feature contributions)
+- [x] History (source filter pills, trend chart, dark emerald header table, summary panel with plant name, CSV export)
+- [x] Settings (vertical pill tabs: Calibration & AI + live preview, IoT Device Keys, Model & System Info)
+- [x] Notifications feed, Profile editor, and Help + Wokwi ESP32 guide
+- [x] Verify `npm.cmd run typecheck` & `npm.cmd run build` (`0` errors, clean `6.17s` bundle)
 - **What you learn**: Data visualization, reusable state/form patterns, empty/loading/error UX, and end-to-end integration.
 
 ### Phase 6 — Automated Testing & GitHub Actions CI
@@ -126,3 +129,15 @@
 - Implemented all remaining `/api/v1` endpoints: `/profile`, `/settings` (+ `/reset` & live preview), full `/plants` CRUD (+ activate & `device-key`), stateless `/predict`, persisted `/plants/{id}/readings` (+ CSV export & `/watered`), `/notifications`, and `POST /api/v1/iot/ingest` (`X-Device-Key`).
 - Added ready-to-run Wokwi ESP32 simulation (`iot/wokwi/sketch.ino`, `diagram.json`, `README.md`).
 - Full test suite passed (`13/13` in `6.21s`); live PostgreSQL **18.4** connectivity verified (`notifications`, `plants`, `sensor_readings`, `user_settings`, `users`).
+
+### 2026-12-26 — Phase 4: Frontend Foundation, Figma + Donezo App Shell & Auth UI
+- Adopted clean React folder structure (`public/`, `src/{assets, components/{ui, layout, common}, context, hooks, pages, routes, services, types, utils}`).
+- Aligned visual system to user's Figma screens with Donezo polish (floating `rounded-3xl` cards on `#F5F6F5`, droplet-ECG `greenpulse` SVG logo, vertical emerald active strip in Sidebar, dark forest notched showcase panel on Login/SignUp).
+- Wired typed API client, `AuthContext` (+ 1-click Demo login), `ActivePlantContext` (+ unread badge count), and live `DashboardPage` to FastAPI + PostgreSQL 18.
+- Verified zero TypeScript errors (`tsc --noEmit`) and clean production build (`vite build` in `3.47s`).
+
+### 2026-12-30 — Phase 5: Complete Core Frontend Pages, Charts, Simulator & Live Settings
+- Applied user visual feedback: removed fixed `max-w` gaps for fluid full-width layout, switched all panels to borderless 3D floating tiles with layered shadows, added multi-stop emerald gradients, and upgraded Dashboard to a tall 2-row Donezo + Figma Bento layout.
+- Built shared `Modal`, `SensorAreaChart` (Recharts gradient area + guardrail line), and `MoistureDonutGauge`.
+- Wired all 11 authenticated routes to live FastAPI + PostgreSQL 18 endpoints: `PickPlantPage`, `PlantFormPage`, `MonitoringPage`, `SensorDetailPage`, `ControlPage`, `HistoryPage`, `SettingsPage`, `NotificationsPage`, `ProfilePage`, and `HelpPage`.
+- Verified `npm.cmd run typecheck` and `npm.cmd run build` passed with **0 errors** (`2,059` modules built in `6.17s`).
