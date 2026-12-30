@@ -1,6 +1,21 @@
 # Greenpulse Dataset Directory (`ml/data/`)
 
-Raw CSV datasets are intentionally excluded from Git via `.gitignore` (`ml/data/*.csv`) to keep the repository lightweight and respect dataset redistribution licenses.
+This directory follows the **Bronze / Silver + Quarantine** data engineering pattern so the untouched original dataset is always preserved separately from the audited version used for training.
+
+Raw and audited `.csv` files are intentionally excluded from Git via `.gitignore` (`ml/data/**/*.csv`), while the JSON audit report is tracked in `ml/artifacts/data_audit_report.json`.
+
+## Folder Layout
+
+```text
+ml/data/
+├── raw/                                     # Untouched original Mendeley CSV (Bronze)
+│   └── Soil Moisture, Air Temperature ... .AmritpalKaur.csv
+├── audited/                                 # Audited outputs from audit_data.py (Silver)
+│   ├── greenpulse_mendeley_audited.csv      # Clean rows used for model training (2,998 rows)
+│   ├── quarantined_anomalies.csv            # Flagged label-noise / glitch rows (2 rows)
+│   └── data_audit_report.json               # Full statistical & distribution audit report
+└── README.md
+```
 
 ## Original Source Dataset
 
@@ -9,25 +24,15 @@ Raw CSV datasets are intentionally excluded from Git via `.gitignore` (`ml/data/
 - **Repository**: Mendeley Data
 - **DOI**: https://doi.org/10.17632/fpdwmm7nrb.1
 - **License**: CC BY-NC 3.0
-- **Expected File**: `Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv` *(or renamed to `greenpulse_mendeley.csv`)*
-- **Expected Size**: `116,065` bytes (`3,000` data rows + header)
 - **Expected SHA-256**: `30021b341d45ae5f3f94f653091b822a47cc78097cd1a79681f4bd93bfe3803d`
 
-## Columns
-
-| Column | Unit / Scale | Role | Description |
-| :--- | :--- | :--- | :--- |
-| `Soil Moisture` | Raw capacitive reading | Feature `X[0]` | Higher value = wetter soil; lower value = drier soil |
-| `Temperature` | °C | Feature `X[1]` | Ambient / sensor temperature |
-| `Air Humidity` | % | Feature `X[2]` | Relative air humidity |
-| `Pump Data` | `0` or `1` | Target `y` | `0` = Pump OFF (*Healthy*), `1` = Pump ON (*Needs Watering*) |
-
-## How to Set Up Locally
-
-1. Open https://data.mendeley.com/datasets/fpdwmm7nrb/1 in a browser *(Mendeley uses browser verification for direct file downloads)*.
-2. Download the CSV file and place it in `ml/data/`.
-3. Run the reproducible training & benchmark pipeline from the repository root:
+## Reproducible Pipeline Commands
 
 ```powershell
+# 1. Place the downloaded Mendeley CSV inside ml/data/raw/
+# 2. Run the data quality & anomaly audit (generates ml/data/audited/* + ml/artifacts/data_audit_report.json)
+.\.venv\Scripts\python.exe -m ml.src.audit_data
+
+# 3. Run the 5-model benchmark on the audited dataset (with raw-vs-audited comparison)
 .\.venv\Scripts\python.exe -m ml.src.train_benchmark
 ```

@@ -105,3 +105,10 @@
 - Benchmarked 5 models via Stratified 5-Fold CV + held-out test (`n=600`). Selected `LogisticRegression` (1,738 bytes, CV BalAcc `0.9971 ± 0.0017`, Test F1 `0.9984`, ROC-AUC `1.0000`, Brier `0.0085`, latency `0.935 ms`) for smooth calibrated probabilities, transparency, and exact log-odds attribution matching the original Colab weights (`-9.8747`, `+0.0012`, `-0.0155`, intercept `+1.0345`).
 - Verified calibrated inference end-to-end with zero warnings (`python -W error`): `20% → P=1.0000`, `50% → P=0.8381`, `80% → P=0.0001`.
 - Exported versioned artifacts to `ml/artifacts/` and Colab-compatible notebook to `ml/notebooks/greenpulse_ml_benchmark.ipynb`.
+
+### 2026-12-26 — Phase 1.5: Data Quality Audit & Raw/Audited Separation (Bronze → Silver)
+- Organized `ml/data/` and Google Drive `greenpulse/dataset/` into **`raw/`** (untouched original Mendeley CSV, `3,000` rows) and **`audited/`** (`2,998` clean rows + `quarantined_anomalies.csv` + `data_audit_report.json`).
+- Built `ml/src/audit_data.py`: quarantined **2** severe label-noise rows (`row[30]`, `row[33]`) where `Pump Data = 0` despite dry soil (`395.47` and `462.16`).
+- Verified excess kurtosis near `-1.2` across all features (`-1.128`, `-1.166`, `-1.183`), confirming near-uniform distributions and justifying VPD + plant-specific guardrails.
+- Overlap dropped from **`1,285` rows → `0` rows** after quarantine; retrained `LogisticRegression` improved **CV Balanced Acc `0.9971 → 0.9984`** and **Brier Score `0.0085 → 0.0075`**, while `DecisionTree`, `RandomForest`, and `GradientBoosting` reached `1.0000` CV BalAcc.
+- Synced updated artifacts, docs, and raw/audited dataset layout to Google Drive.

@@ -14,28 +14,43 @@ TARGET_COL: str = "Pump Data"
 EXPECTED_SHA256: str = "30021b341d45ae5f3f94f653091b822a47cc78097cd1a79681f4bd93bfe3803d"
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DEFAULT_RAW_DIR = DEFAULT_DATA_DIR / "raw"
+DEFAULT_AUDITED_DIR = DEFAULT_DATA_DIR / "audited"
+AUDITED_FILENAME = "greenpulse_mendeley_audited.csv"
 
 
 def find_dataset_path(data_dir: Path = DEFAULT_DATA_DIR) -> Path:
-    """Locate the Mendeley dataset CSV inside ml/data/."""
-    preferred = data_dir / "greenpulse_mendeley.csv"
-    if preferred.is_file():
-        return preferred
-
-    exact_name = (
-        data_dir
-        / "Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv"
-    )
-    if exact_name.is_file():
-        return exact_name
-
-    candidates = sorted(data_dir.glob("*.csv"))
-    if not candidates:
-        raise FileNotFoundError(
-            f"No CSV dataset found in {data_dir}. "
-            "Download the Mendeley dataset (DOI 10.17632/fpdwmm7nrb.1) and place it in ml/data/."
+    """Locate the raw Mendeley dataset CSV (prefers ml/data/raw/, falls back to ml/data/)."""
+    search_dirs = [data_dir / "raw", data_dir]
+    preferred_names = [
+        "greenpulse_mendeley.csv",
+        "Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv",
+    ]
+    for directory in search_dirs:
+        if not directory.is_dir():
+            continue
+        for name in preferred_names:
+            candidate = directory / name
+            if candidate.is_file():
+                return candidate
+        candidates = sorted(
+            p
+            for p in directory.glob("*.csv")
+            if p.name not in {AUDITED_FILENAME, "quarantined_anomalies.csv"}
         )
-    return candidates[0]
+        if candidates:
+            return candidates[0]
+
+    raise FileNotFoundError(
+        f"No raw CSV dataset found in {data_dir / 'raw'} or {data_dir}. "
+        "Download the Mendeley dataset (DOI 10.17632/fpdwmm7nrb.1) and place it in ml/data/raw/."
+    )
+
+
+def find_audited_dataset_path(audited_dir: Path = DEFAULT_AUDITED_DIR) -> Path | None:
+    """Return path to the audited dataset CSV if it exists."""
+    candidate = audited_dir / AUDITED_FILENAME
+    return candidate if candidate.is_file() else None
 
 
 def compute_sha256(path: Path) -> str:
@@ -53,10 +68,15 @@ def _estimate_moisture_boundary(df: pd.DataFrame) -> dict[str, Any]:
     off_vals = df.loc[df[TARGET_COL] == 0, "Soil Moisture"]
     return {
         "pump_on_mean": round(float(on_vals.mean()), 4),
+        "pump_on_p99": round(float(np.percentile(on_vals, 99)), 4),
         "pump_on_max": round(float(on_vals.max()), 4),
         "pump_off_mean": round(float(off_vals.mean()), 4),
+        "pump_off_p01": round(float(np.percentile(off_vals, 1)), 4),
         "pump_off_min": round(float(off_vals.min()), 4),
         "estimated_midpoint_threshold": round(float((on_vals.max() + off_vals.min()) / 2.0), 2),
+        "robust_midpoint_threshold": round(
+            float((np.percentile(on_vals, 99) + np.percentile(off_vals, 1)) / 2.0), 2
+        ),
         "overlap_count": int(
             ((df["Soil Moisture"] >= off_vals.min()) & (df["Soil Moisture"] <= on_vals.max())).sum()
         ),
@@ -122,11 +142,9 @@ def load_and_validate_dataset(csv_path: Path | None = None) -> tuple[pd.DataFram
     duplicate_rows = int(df.duplicated().sum())
     boundary = _estimate_moisture_boundary(df)
 
-    # Check sensor polarity: in this Mendeley dataset lower Soil Moisture = drier = Pump ON (1)
     soil_corr = pearson_corr["Soil Moisture"]
     polarity = "lower_is_drier" if soil_corr < 0 else "higher_is_drier"
 
-    # Compute rounded calibration anchors from p01..p99 (robust to extreme outliers)
     soil_p01 = quantiles["Soil Moisture"]["p01"]
     soil_p99 = quantiles["Soil Moisture"]["p99"]
     if polarity == "lower_is_drier":

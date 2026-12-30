@@ -37,6 +37,7 @@ pnpm-debug.log*
 # Note: ml/artifacts/ is intentionally tracked so the deployed API
 # can load the exact versioned model + metadata contract.
 # Raw downloaded datasets are ignored if large; keep sample/loader scripts tracked.
+ml/data/**/*.csv
 ml/data/*.csv
 
 # OS & Editors

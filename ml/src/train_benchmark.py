@@ -37,7 +37,13 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 from ml.src.agronomy import calculate_vpd
-from ml.src.data_loader import FEATURE_COLS, TARGET_COL, load_and_validate_dataset
+from ml.src.data_loader import (
+    FEATURE_COLS,
+    TARGET_COL,
+    find_audited_dataset_path,
+    find_dataset_path,
+    load_and_validate_dataset,
+)
 
 RANDOM_STATE = 42
 MODEL_VERSION = "2.0.0"
@@ -327,7 +333,7 @@ def _plot_benchmark_comparison(
             ax3.text(val + offset, bar.get_y() + bar.get_height() / 2.0, f"{val:+.3f}", va="center", ha=ha, fontsize=8)
 
     fig.suptitle(
-        "Greenpulse v2 — Reproducible ML Benchmark & Dataset Diagnostic (Mendeley Data, n=3,000)",
+        "Greenpulse v2 — Reproducible ML Benchmark & Dataset Diagnostic (Audited Mendeley Data)",
         fontsize=12,
         fontweight="bold",
         y=1.02,
@@ -337,10 +343,44 @@ def _plot_benchmark_comparison(
     plt.close(fig)
 
 
+def _evaluate_raw_baseline(raw_path: Path) -> dict[str, Any]:
+    """Compute LogisticRegression metrics on the untouched raw dataset for before/after audit comparison."""
+    raw_df, _ = load_and_validate_dataset(raw_path)
+    X_raw = raw_df[FEATURE_COLS].copy()
+    y_raw = raw_df[TARGET_COL].copy()
+    Xr_tr, Xr_te, yr_tr, yr_te = train_test_split(
+        X_raw, y_raw, test_size=0.2, random_state=RANDOM_STATE, stratify=y_raw
+    )
+    pipe = build_candidate_models(RANDOM_STATE)["LogisticRegression"]
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    cv_scores = cross_validate(
+        pipe, Xr_tr, yr_tr, cv=cv, scoring=["balanced_accuracy", "roc_auc", "f1"], n_jobs=1
+    )
+    pipe.fit(Xr_tr, yr_tr)
+    y_pred = pipe.predict(Xr_te)
+    y_proba = pipe.predict_proba(Xr_te)[:, 1]
+    return {
+        "row_count": int(len(raw_df)),
+        "cv_balanced_accuracy_mean": round(float(cv_scores["test_balanced_accuracy"].mean()), 6),
+        "cv_balanced_accuracy_std": round(float(cv_scores["test_balanced_accuracy"].std()), 6),
+        "test_accuracy": round(float(accuracy_score(yr_te, y_pred)), 6),
+        "test_f1": round(float(f1_score(yr_te, y_pred)), 6),
+        "test_roc_auc": round(float(roc_auc_score(yr_te, y_proba)), 6),
+        "test_brier_score": round(float(brier_score_loss(yr_te, y_proba)), 6),
+        "confusion_matrix": confusion_matrix(yr_te, y_pred).tolist(),
+    }
+
+
 def run_training_pipeline(artifacts_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]:
     """Execute full validation, benchmark, selection, plotting, and export."""
     artifacts_dir.mkdir(parents=True, exist_ok=True)
-    df, dataset_info = load_and_validate_dataset()
+    audited_path = find_audited_dataset_path()
+    raw_path = find_dataset_path()
+    data_stage = "audited" if audited_path is not None else "raw"
+    training_csv = audited_path or raw_path
+    df, dataset_info = load_and_validate_dataset(training_csv)
+    dataset_info["data_stage"] = data_stage
+    raw_baseline = _evaluate_raw_baseline(raw_path) if data_stage == "audited" else None
 
     # Compute dataset-wide VPD agronomic summary
     vpd_results = [
@@ -427,6 +467,7 @@ def run_training_pipeline(artifacts_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]
 
     metadata: dict[str, Any] = {
         "model_version": MODEL_VERSION,
+        "data_stage": data_stage,
         "algorithm": selected_name,
         "selection_rationale": rationale,
         "feature_order": FEATURE_COLS,
@@ -440,6 +481,23 @@ def run_training_pipeline(artifacts_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]
         },
         "default_thresholds": DEFAULT_THRESHOLDS,
         "dataset_info": dataset_info,
+        "raw_vs_audited_comparison": {
+            "raw_logistic_regression": raw_baseline,
+            "audited_logistic_regression": (
+                {
+                    "row_count": dataset_info["row_count"],
+                    "cv_balanced_accuracy_mean": benchmark_results["LogisticRegression"]["cv_balanced_accuracy_mean"],
+                    "cv_balanced_accuracy_std": benchmark_results["LogisticRegression"]["cv_balanced_accuracy_std"],
+                    "test_accuracy": benchmark_results["LogisticRegression"]["test_accuracy"],
+                    "test_f1": benchmark_results["LogisticRegression"]["test_f1"],
+                    "test_roc_auc": benchmark_results["LogisticRegression"]["test_roc_auc"],
+                    "test_brier_score": benchmark_results["LogisticRegression"]["test_brier_score"],
+                    "confusion_matrix": benchmark_results["LogisticRegression"]["confusion_matrix"],
+                }
+                if data_stage == "audited"
+                else None
+            ),
+        },
         "benchmark_results": benchmark_results,
         "selected_model_metrics": benchmark_results[selected_name],
         "interpretability": interpretability,
@@ -463,7 +521,15 @@ def run_training_pipeline(artifacts_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]
 
     # Console report
     print("\n=== GREENPULSE v2 — ML BENCHMARK SUMMARY ===")
-    print(f"Dataset: {dataset_info['filename']} ({dataset_info['row_count']} rows)")
+    print(f"Dataset Stage: {data_stage.upper()} | File: {dataset_info['filename']} ({dataset_info['row_count']} rows)")
+    if raw_baseline is not None:
+        lr_aud = benchmark_results["LogisticRegression"]
+        print(
+            f"Raw vs Audited (LR): "
+            f"CV BalAcc {raw_baseline['cv_balanced_accuracy_mean']:.4f} -> {lr_aud['cv_balanced_accuracy_mean']:.4f} | "
+            f"Brier {raw_baseline['test_brier_score']:.4f} -> {lr_aud['test_brier_score']:.4f} | "
+            f"Test Acc {raw_baseline['test_accuracy']:.4f} -> {lr_aud['test_accuracy']:.4f}"
+        )
     print(f"SHA-256 Match Expected: {dataset_info['sha256_matches_expected']}")
     print(
         f"Polarity: {dataset_info['soil_moisture_polarity']} | "

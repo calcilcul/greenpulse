@@ -1,0 +1,146 @@
+{
+  "audit_version": "1.0.0",
+  "audited_at_utc": "2026-12-26T15:31:02.060848+00:00",
+  "source_dataset": {
+    "filename": "Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv",
+    "sha256": "30021b341d45ae5f3f94f653091b822a47cc78097cd1a79681f4bd93bfe3803d",
+    "sha256_matches_expected": true,
+    "row_count": 3000,
+    "duplicate_rows": 0,
+    "missing_values": {
+      "Soil Moisture": 0,
+      "Temperature": 0,
+      "Air Humidity": 0,
+      "Pump Data": 0
+    }
+  },
+  "quality_rule": {
+    "method": "robust_quantile_margin_quarantine",
+    "anomaly_margin_raw": 100.0,
+    "pump_on_p99": 677.9108,
+    "pump_off_p01": 686.8428,
+    "dry_off_quarantine_cutoff": 586.8428,
+    "wet_on_quarantine_cutoff": 777.9108
+  },
+  "distribution_audit": {
+    "Soil Moisture": {
+      "skewness": -0.072,
+      "excess_kurtosis": -1.128,
+      "uniform_reference_kurtosis": -1.2,
+      "is_near_uniform": true
+    },
+    "Temperature": {
+      "skewness": 0.0262,
+      "excess_kurtosis": -1.1664,
+      "uniform_reference_kurtosis": -1.2,
+      "is_near_uniform": true
+    },
+    "Air Humidity": {
+      "skewness": 0.0335,
+      "excess_kurtosis": -1.1826,
+      "uniform_reference_kurtosis": -1.2,
+      "is_near_uniform": true
+    }
+  },
+  "class_profiles_raw": {
+    "0_healthy_off": {
+      "Soil Moisture": {
+        "mean": 830.5622,
+        "std": 88.6686,
+        "min": 395.4655,
+        "max": 984.828
+      },
+      "Temperature": {
+        "mean": 28.4124,
+        "std": 6.0916,
+        "min": 18.0089,
+        "max": 38.9827
+      },
+      "Air Humidity": {
+        "mean": 59.3716,
+        "std": 12.4367,
+        "min": 38.0195,
+        "max": 81.2528
+      }
+    },
+    "1_needs_water_on": {
+      "Soil Moisture": {
+        "mean": 509.0661,
+        "std": 105.1185,
+        "min": 314.511,
+        "max": 681.6934
+      },
+      "Temperature": {
+        "mean": 28.471,
+        "std": 5.953,
+        "min": 18.0021,
+        "max": 38.9928
+      },
+      "Air Humidity": {
+        "mean": 59.4015,
+        "std": 12.4243,
+        "min": 38.0002,
+        "max": 81.2674
+      }
+    }
+  },
+  "quarantine_summary": {
+    "quarantined_count": 2,
+    "quarantined_pct": 0.0667,
+    "rows": [
+      {
+        "original_row_index": 30,
+        "Soil Moisture": 395.4655,
+        "Temperature": 31.9954,
+        "Air Humidity": 77.4181,
+        "Pump Data": 0,
+        "audit_reason": "Label noise / sensor glitch: Pump OFF (0) despite very dry soil (395.47 < cutoff 586.84; Pump OFF p01=686.84)"
+      },
+      {
+        "original_row_index": 33,
+        "Soil Moisture": 462.1623,
+        "Temperature": 34.9085,
+        "Air Humidity": 44.3579,
+        "Pump Data": 0,
+        "audit_reason": "Label noise / sensor glitch: Pump OFF (0) despite very dry soil (462.16 < cutoff 586.84; Pump OFF p01=686.84)"
+      }
+    ]
+  },
+  "raw_vs_audited_stats": {
+    "raw_rows": 3000,
+    "audited_rows": 2998,
+    "raw_overlap_count": 1285,
+    "audited_overlap_count": 0,
+    "raw_correlations_pearson": {
+      "Soil Moisture": -0.8546,
+      "Temperature": 0.0049,
+      "Air Humidity": 0.0012
+    },
+    "audited_correlations_pearson": {
+      "Soil Moisture": -0.8562,
+      "Temperature": 0.0054,
+      "Air Humidity": 0.0013
+    },
+    "audited_moisture_boundary": {
+      "pump_on_mean": 509.0661,
+      "pump_on_p99": 677.9108,
+      "pump_on_max": 681.6934,
+      "pump_off_mean": 831.1245,
+      "pump_off_p01": 687.564,
+      "pump_off_min": 682.2782,
+      "estimated_midpoint_threshold": 681.99,
+      "robust_midpoint_threshold": 682.74,
+      "overlap_count": 0
+    }
+  },
+  "key_findings": [
+    "Quarantined 2 severe label-noise rows ([30, 33]) where Pump Data=0 occurred under very dry soil moisture conditions.",
+    "Class separation overlap dropped sharply from 1285 rows to 0 rows after quarantine.",
+    "All three features show excess kurtosis near -1.2 (theoretical Uniform distribution), and Temperature / Air Humidity have near-identical means across classes \u2014 confirming the dataset is primarily a single-threshold soil moisture dataset. This directly justifies Greenpulse v2's agronomic VPD layer and per-plant safety guardrails."
+  ],
+  "outputs": {
+    "audited_csv": "greenpulse_mendeley_audited.csv",
+    "quarantine_csv": "quarantined_anomalies.csv",
+    "report_json": "data_audit_report.json"
+  }
+}
