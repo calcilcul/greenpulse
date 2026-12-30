@@ -1,0 +1,291 @@
+{
+  "model_version": "2.0.0",
+  "algorithm": "LogisticRegression",
+  "selection_rationale": "Selected LogisticRegression: within 0.005 of top CV balanced accuracy (0.9971 vs best 0.9987), well-calibrated (Brier=0.0085 vs best 0.0000), low single-sample inference latency (0.935 ms), and provides exact log-odds feature attribution.",
+  "feature_order": [
+    "Soil Moisture",
+    "Temperature",
+    "Air Humidity"
+  ],
+  "target_column": "Pump Data",
+  "random_state": 42,
+  "train_test_split": {
+    "train_rows": 2400,
+    "test_rows": 600,
+    "test_size": 0.2,
+    "stratified": true
+  },
+  "default_thresholds": {
+    "conservative": 0.35,
+    "balanced": 0.5,
+    "aggressive": 0.65
+  },
+  "dataset_info": {
+    "filename": "Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv",
+    "sha256": "30021b341d45ae5f3f94f653091b822a47cc78097cd1a79681f4bd93bfe3803d",
+    "sha256_matches_expected": true,
+    "row_count": 3000,
+    "duplicate_rows": 0,
+    "missing_values": {
+      "Soil Moisture": 0,
+      "Temperature": 0,
+      "Air Humidity": 0,
+      "Pump Data": 0
+    },
+    "class_distribution": {
+      "0_healthy_off": 1431,
+      "1_needs_water_on": 1569,
+      "positive_rate": 0.523
+    },
+    "feature_stats": {
+      "Soil Moisture": {
+        "min": 314.511,
+        "p01": 323.048,
+        "p05": 359.2561,
+        "median": 666.5786,
+        "mean": 662.4198,
+        "std": 187.9363,
+        "p95": 951.8148,
+        "p99": 979.3925,
+        "max": 984.828
+      },
+      "Temperature": {
+        "min": 18.0021,
+        "p01": 18.2244,
+        "p05": 19.13,
+        "median": 28.3619,
+        "mean": 28.443,
+        "std": 6.0186,
+        "p95": 37.9758,
+        "p99": 38.8372,
+        "max": 38.9928
+      },
+      "Air Humidity": {
+        "min": 38.0002,
+        "p01": 38.4663,
+        "p05": 40.0327,
+        "median": 58.9754,
+        "mean": 59.3872,
+        "std": 12.4282,
+        "p95": 79.0053,
+        "p99": 80.8894,
+        "max": 81.2674
+      }
+    },
+    "correlations_with_target": {
+      "pearson": {
+        "Soil Moisture": -0.8546,
+        "Temperature": 0.0049,
+        "Air Humidity": 0.0012
+      },
+      "spearman": {
+        "Soil Moisture": -0.8633,
+        "Temperature": 0.005,
+        "Air Humidity": 0.0015
+      }
+    },
+    "soil_moisture_polarity": "lower_is_drier",
+    "soil_moisture_boundary": {
+      "pump_on_mean": 509.0661,
+      "pump_on_max": 681.6934,
+      "pump_off_mean": 830.5622,
+      "pump_off_min": 395.4655,
+      "estimated_midpoint_threshold": 538.58,
+      "overlap_count": 1285
+    },
+    "recommended_calibration": {
+      "dry_soil_value": 320.0,
+      "wet_soil_value": 980.0,
+      "note": "Derived from dataset 1st/99th percentiles rounded to nearest 10 (lower_is_drier: lower raw value indicates drier soil)."
+    },
+    "vpd_summary": {
+      "min_kpa": 0.4,
+      "median_kpa": 1.52,
+      "max_kpa": 4.19,
+      "status_counts": {
+        "High": 2016,
+        "Optimal": 983,
+        "Low": 1
+      }
+    }
+  },
+  "benchmark_results": {
+    "LogisticRegression": {
+      "cv_balanced_accuracy_mean": 0.997135,
+      "cv_balanced_accuracy_std": 0.001657,
+      "cv_roc_auc_mean": 0.998688,
+      "cv_f1_mean": 0.997207,
+      "test_accuracy": 0.998333,
+      "test_balanced_accuracy": 0.998408,
+      "test_precision": 1.0,
+      "test_recall": 0.996815,
+      "test_f1": 0.998405,
+      "test_roc_auc": 1.0,
+      "test_brier_score": 0.008505,
+      "confusion_matrix": [
+        [
+          286,
+          0
+        ],
+        [
+          1,
+          313
+        ]
+      ],
+      "latency_ms_median": 0.9355
+    },
+    "DecisionTree": {
+      "cv_balanced_accuracy_mean": 0.998292,
+      "cv_balanced_accuracy_std": 0.001625,
+      "cv_roc_auc_mean": 0.998292,
+      "cv_f1_mean": 0.99841,
+      "test_accuracy": 0.998333,
+      "test_balanced_accuracy": 0.998408,
+      "test_precision": 1.0,
+      "test_recall": 0.996815,
+      "test_f1": 0.998405,
+      "test_roc_auc": 0.998408,
+      "test_brier_score": 0.001667,
+      "confusion_matrix": [
+        [
+          286,
+          0
+        ],
+        [
+          1,
+          313
+        ]
+      ],
+      "latency_ms_median": 0.5779
+    },
+    "RandomForest": {
+      "cv_balanced_accuracy_mean": 0.99869,
+      "cv_balanced_accuracy_std": 0.001747,
+      "cv_roc_auc_mean": 0.999085,
+      "cv_f1_mean": 0.998809,
+      "test_accuracy": 1.0,
+      "test_balanced_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_brier_score": 0.001597,
+      "confusion_matrix": [
+        [
+          286,
+          0
+        ],
+        [
+          0,
+          314
+        ]
+      ],
+      "latency_ms_median": 49.4092
+    },
+    "SVM_RBF": {
+      "cv_balanced_accuracy_mean": 0.992124,
+      "cv_balanced_accuracy_std": 0.004552,
+      "cv_roc_auc_mean": 0.998747,
+      "cv_f1_mean": 0.992429,
+      "test_accuracy": 0.993333,
+      "test_balanced_accuracy": 0.993319,
+      "test_precision": 0.993631,
+      "test_recall": 0.993631,
+      "test_f1": 0.993631,
+      "test_roc_auc": 0.999955,
+      "test_brier_score": 0.004206,
+      "confusion_matrix": [
+        [
+          284,
+          2
+        ],
+        [
+          2,
+          312
+        ]
+      ],
+      "latency_ms_median": 1.9027
+    },
+    "GradientBoosting": {
+      "cv_balanced_accuracy_mean": 0.99869,
+      "cv_balanced_accuracy_std": 0.001747,
+      "cv_roc_auc_mean": 0.998572,
+      "cv_f1_mean": 0.998809,
+      "test_accuracy": 1.0,
+      "test_balanced_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_brier_score": 0.0,
+      "confusion_matrix": [
+        [
+          286,
+          0
+        ],
+        [
+          0,
+          314
+        ]
+      ],
+      "latency_ms_median": 0.8641
+    }
+  },
+  "selected_model_metrics": {
+    "cv_balanced_accuracy_mean": 0.997135,
+    "cv_balanced_accuracy_std": 0.001657,
+    "cv_roc_auc_mean": 0.998688,
+    "cv_f1_mean": 0.997207,
+    "test_accuracy": 0.998333,
+    "test_balanced_accuracy": 0.998408,
+    "test_precision": 1.0,
+    "test_recall": 0.996815,
+    "test_f1": 0.998405,
+    "test_roc_auc": 1.0,
+    "test_brier_score": 0.008505,
+    "confusion_matrix": [
+      [
+        286,
+        0
+      ],
+      [
+        1,
+        313
+      ]
+    ],
+    "latency_ms_median": 0.9355
+  },
+  "interpretability": {
+    "type": "linear_log_odds",
+    "scaler_mean": {
+      "Soil Moisture": 661.526928,
+      "Temperature": 28.413507,
+      "Air Humidity": 59.312653
+    },
+    "scaler_scale": {
+      "Soil Moisture": 186.336299,
+      "Temperature": 6.055451,
+      "Air Humidity": 12.341333
+    },
+    "coefficients": {
+      "Soil Moisture": -9.874723,
+      "Temperature": 0.001206,
+      "Air Humidity": -0.015461
+    },
+    "intercept": 1.034511
+  },
+  "environment": {
+    "python_version": "3.14.5",
+    "sklearn_version": "1.10.0",
+    "numpy_version": "2.5.5",
+    "pandas_version": "3.1.2",
+    "joblib_version": "1.6.0",
+    "trained_at_utc": "2026-12-26T15:05:20.038299+00:00"
+  },
+  "artifacts": {
+    "model_file": "greenpulse_model.joblib",
+    "metadata_file": "model_metadata.json",
+    "confusion_matrix_plot": "confusion_matrix.png",
+    "benchmark_plot": "benchmark_comparison.png"
+  }
+}

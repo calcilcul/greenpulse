@@ -10,7 +10,7 @@
 | Phase | Title | Status | Target Commit |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Blueprint Documentation & Monorepo Setup | Completed | `chore: initialize greenpulse monorepo and project documentation` |
-| **Phase 1** | Dataset & Reproducible ML Pipeline (`ml/`) | Not Started | `feat(ml): build reproducible benchmark and hybrid model artifacts` |
+| **Phase 1** | Dataset & Reproducible ML Pipeline (`ml/`) | Completed | `feat(ml): build reproducible 5-model benchmark and hybrid model artifacts` |
 | **Phase 2** | Backend Foundation, Database & JWT Auth (`backend/`) | Not Started | `feat(api): add database schema, jwt auth, and demo seeder` |
 | **Phase 3** | Backend Core API, Hybrid ML Engine & IoT Ingest (`backend/`, `iot/`) | Not Started | `feat(api): implement plants, hybrid inference, settings, and iot ingest` |
 | **Phase 4** | Frontend Foundation & Auth UI (`frontend/`) | Not Started | `feat(web): scaffold react app shell and auth pages` |
@@ -31,12 +31,12 @@
 - **What you learn**: Monorepo organization, documentation-driven development, ADRs, and Conventional Commits.
 
 ### Phase 1 — Dataset & Reproducible ML Pipeline (`ml/`)
-- [ ] Fetch / validate Mendeley dataset (`greenpulse_mendeley.csv`, 3,000 rows)
-- [ ] Run EDA (scale direction, class balance, feature correlations, threshold analysis)
-- [ ] Benchmark 5 algorithms (Logistic Regression, Decision Tree, Random Forest, SVM, Gradient Boosting) with Stratified 5-Fold CV
-- [ ] Record Accuracy, Balanced Accuracy, Precision, Recall, F1, ROC-AUC, Brier Score, and latency
-- [ ] Export `ml/artifacts/greenpulse_model.joblib`, `model_metadata.json`, and confusion matrix chart
-- [ ] Generate Colab-compatible notebook in `ml/notebooks/`
+- [x] Fetch / validate Mendeley dataset (`3,000` rows, SHA-256 verified)
+- [x] Run EDA (scale direction `lower_is_drier`, class balance, feature correlations, VPD profile, threshold analysis)
+- [x] Benchmark 5 algorithms (Logistic Regression, Decision Tree, Random Forest, SVM RBF calibrated, Gradient Boosting) with Stratified 5-Fold CV
+- [x] Record Accuracy, Balanced Accuracy, Precision, Recall, F1, ROC-AUC, Brier Score, and latency
+- [x] Export `ml/artifacts/greenpulse_model.joblib`, `model_metadata.json`, `confusion_matrix.png`, and `benchmark_comparison.png`
+- [x] Generate Colab-compatible notebook in `ml/notebooks/greenpulse_ml_benchmark.ipynb`
 - **What you learn**: Preventing data leakage, interpreting feature dominance honestly, probability calibration, and packaging ML artifacts for production.
 
 ### Phase 2 — Backend Foundation, Database & JWT Auth (`backend/`)
@@ -98,3 +98,10 @@
 ### 2026-12-26 — Database Decision Update (PostgreSQL 18 Local Dev)
 - Switched local development database from SQLite to **PostgreSQL 18** (`postgresql-x64-18`, already running on Windows with pgAdmin) using SQLAlchemy + `psycopg` v3 driver for **100% dev/prod parity** with managed PostgreSQL (Neon/Supabase) in production.
 - Synced `docs/architecture.md` (diagram, deployment section, ADR-003), `docs/prd.md`, `docs/progress.md`, and `README.md`.
+
+### 2026-12-26 — Phase 1: Reproducible 5-Model ML Benchmark Completed
+- Verified the original Mendeley dataset (`3,000` rows, 0 nulls, 0 duplicates, SHA-256 matched `30021b...803d`).
+- Diagnosed real dataset signal: `Pearson r` with `Pump Data` is `Soil Moisture: -0.8546`, `Temperature: +0.0049`, `Air Humidity: +0.0012`. Recommended calibration anchors derived from p01/p99: `Dry = 320.0`, `Wet = 980.0`.
+- Benchmarked 5 models via Stratified 5-Fold CV + held-out test (`n=600`). Selected `LogisticRegression` (1,738 bytes, CV BalAcc `0.9971 ± 0.0017`, Test F1 `0.9984`, ROC-AUC `1.0000`, Brier `0.0085`, latency `0.935 ms`) for smooth calibrated probabilities, transparency, and exact log-odds attribution matching the original Colab weights (`-9.8747`, `+0.0012`, `-0.0155`, intercept `+1.0345`).
+- Verified calibrated inference end-to-end with zero warnings (`python -W error`): `20% → P=1.0000`, `50% → P=0.8381`, `80% → P=0.0001`.
+- Exported versioned artifacts to `ml/artifacts/` and Colab-compatible notebook to `ml/notebooks/greenpulse_ml_benchmark.ipynb`.
